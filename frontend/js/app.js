@@ -119,7 +119,7 @@ const PasarinApp = {
   renderProductMedia(p, fallbackCls = 'i lg') {
     if (p && p.image) {
       const prodName = p.name ? p.name.replace(/"/g, '&quot;') : 'Produk 168 Parts';
-      return `<img src="${p.image}" alt="${prodName}" class="prod-real-img" loading="lazy">`;
+      return `<img src="${p.image}" alt="${prodName}" class="prod-real-img" loading="lazy" onerror="this.onerror=null; this.src='images/product-placeholder.svg';">`;
     }
     return `
       <div class="no-img-placeholder">
@@ -1414,7 +1414,8 @@ const PasarinApp = {
     const fsEl = document.getElementById('fs');
     if (!fsEl) return;
 
-    const list = Array.isArray(items) && items.length > 0 ? items : this.products.filter(p => p.isFlashSale);
+    const rawList = Array.isArray(items) && items.length > 0 ? items : this.products.filter(p => p.isFlashSale);
+    const list = [...rawList].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
 
     fsEl.innerHTML = list.slice(0, 6).map(p => `
       <div class="fc" onclick="PasarinApp.openProductDetail('${p.id}')">
@@ -1440,11 +1441,15 @@ const PasarinApp = {
     `).join('');
   },
 
-  renderHomeGrid() {
+  renderHomeGrid(limit = 48) {
     const gridEl = document.getElementById('grid');
     if (!gridEl) return;
 
-    gridEl.innerHTML = this.products.map((p, i) => {
+    this._homeGridLimit = limit;
+    const sorted = [...this.products].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
+    const visibleItems = sorted.slice(0, limit);
+
+    gridEl.innerHTML = visibleItems.map((p, i) => {
       const badgeClass = p.shopType === 'Mall' ? 'badge-mall' : p.shopType === 'Star+' ? 'badge-star-plus' : 'badge-star';
       const rankLabel = i === 0 ? '👑 TOP 1' : i === 1 ? '🥈 TOP 2' : i === 2 ? '🥉 TOP 3' : 'TOP ' + (i + 1);
 
@@ -1508,6 +1513,25 @@ const PasarinApp = {
         </div>
       `;
     }).join('');
+
+    let moreBtn = document.getElementById('btn-load-more-home');
+    if (!moreBtn && gridEl.parentNode) {
+      moreBtn = document.createElement('button');
+      moreBtn.id = 'btn-load-more-home';
+      moreBtn.type = 'button';
+      moreBtn.className = 'more';
+      moreBtn.style.cssText = 'display:block; width:100%; max-width:380px; margin:18px auto 8px; cursor:pointer; background:#fff; border:1px solid #cbd5e1; color:#334155; font-weight:700;';
+      gridEl.parentNode.insertBefore(moreBtn, gridEl.nextSibling);
+    }
+    if (moreBtn) {
+      if (limit < sorted.length) {
+        moreBtn.style.display = 'block';
+        moreBtn.textContent = `Muat Lebih Banyak Produk (${visibleItems.length} / ${sorted.length.toLocaleString('id-ID')})`;
+        moreBtn.onclick = () => this.renderHomeGrid((this._homeGridLimit || 48) + 48);
+      } else {
+        moreBtn.style.display = 'none';
+      }
+    }
   },
 
   initTimer() {
@@ -1819,9 +1843,12 @@ const PasarinApp = {
     this.renderSearchResults(list);
   },
 
-  renderSearchResults(items) {
+  renderSearchResults(items, limit = 60) {
     const grid = document.getElementById('search-results-grid');
     if (!grid) return;
+
+    this._lastSearchItems = items;
+    this._searchGridLimit = limit;
 
     if (items.length === 0) {
       grid.innerHTML = `
@@ -1835,7 +1862,10 @@ const PasarinApp = {
       return;
     }
 
-    grid.innerHTML = items.map(p => {
+    const sortedItems = [...items].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
+    const visible = sortedItems.slice(0, limit);
+
+    grid.innerHTML = visible.map(p => {
       const badgeClass = p.shopType === 'Mall' ? 'badge-mall' : p.shopType === 'Star+' ? 'badge-star-plus' : 'badge-star';
       return `
         <div class="c" onclick="PasarinApp.openProductDetail('${p.id}')">
@@ -1887,7 +1917,13 @@ const PasarinApp = {
           </div>
         </div>
       `;
-    }).join('');
+    }).join('') + (limit < sortedItems.length ? `
+      <div style="grid-column: 1/-1; text-align: center; padding: 20px 0;">
+        <button type="button" onclick="PasarinApp.renderSearchResults(PasarinApp._lastSearchItems, (PasarinApp._searchGridLimit || 60) + 60)" style="background:#be123c; color:#fff; border:none; padding:11px 28px; border-radius:6px; font-weight:700; font-size:13.5px; cursor:pointer; box-shadow:0 3px 10px rgba(190,18,60,0.2);">
+          Tampilkan 60 Produk Berikutnya (${visible.length} / ${sortedItems.length.toLocaleString('id-ID')})
+        </button>
+      </div>
+    ` : '');
   },
 
   resetFilters() {

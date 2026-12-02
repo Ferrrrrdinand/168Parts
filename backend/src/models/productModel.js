@@ -196,7 +196,7 @@ class ProductModel {
     } else if (filter.sort === 'latest') {
       sql += ' ORDER BY created_at DESC';
     } else {
-      sql += " ORDER BY is_flash_sale DESC, (CASE WHEN image IS NOT NULL AND image != '' THEN 0 ELSE 1 END) ASC, id ASC";
+      sql += " ORDER BY (CASE WHEN image IS NOT NULL AND image != '' THEN 0 ELSE 1 END) ASC, is_flash_sale DESC, id ASC";
     }
 
     if (filter.limit) {
