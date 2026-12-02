@@ -2343,12 +2343,29 @@ const PasarinApp = {
           </div>
 
           <h3 class="shopee-section-title" style="border-top:1px solid #f0f0f0;">DESKRIPSI PRODUK</h3>
-          <div class="shopee-desc-content">${(product.description || 'Produk kualitas terbaik dengan jaminan original dan garansi terpercaya di 168 Parts Surabaya.').replace(/\n/g, '<br>')}</div>
+          <div class="shopee-desc-content" id="detail-desc-content">${(product.description || 'Memuat deskripsi lengkap produk...').replace(/\n/g, '<br>')}</div>
         </div>
       </div>
     `;
 
     modal.classList.add('active');
+
+    if (!product.description && window.PasarinAPI) {
+      window.PasarinAPI.request(`/products/${encodeURIComponent(product.id)}`).then(res => {
+        if (res && res.success && res.data && res.data.description) {
+          product.description = res.data.description;
+          const descEl = document.getElementById('detail-desc-content');
+          if (descEl && this._activeDetailProduct && this._activeDetailProduct.id === product.id) {
+            descEl.innerHTML = res.data.description.replace(/\n/g, '<br>');
+          }
+        } else {
+          const descEl = document.getElementById('detail-desc-content');
+          if (descEl && !product.description) {
+            descEl.textContent = 'Produk kualitas terbaik dengan jaminan original dan garansi terpercaya di 168 Parts Surabaya.';
+          }
+        }
+      }).catch(() => {});
+    }
   },
 
   closeProductDetail() {
