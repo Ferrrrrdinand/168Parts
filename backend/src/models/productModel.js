@@ -343,8 +343,8 @@ class ProductModel {
     try {
       const timing = this.getFlashSaleTiming();
 
-      // 1. Ambil produk yang ditandai Flash Sale (Prioritas ID 168-p1 LanRui I9)
-      let rows = await dbManager.query('SELECT * FROM products WHERE is_flash_sale = true LIMIT 18');
+      // 1. Ambil produk yang ditandai Flash Sale (Prioritas yang memiliki foto Shopee asli)
+      let rows = await dbManager.query("SELECT * FROM products WHERE is_flash_sale = true ORDER BY (CASE WHEN image IS NOT NULL AND image != '' THEN 0 ELSE 1 END) ASC, sold_count DESC LIMIT 18");
 
       // Jika belum ada / kurang dari 4 produk yang di-flag, ambil produk terlaris
       if (!rows || rows.length < 4) {
