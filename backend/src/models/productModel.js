@@ -148,6 +148,10 @@ class ProductModel {
     let sql = `SELECT ${cols} FROM products WHERE 1=1`;
     const params = [];
 
+    if (filter.includeNoImage !== 'true') {
+      sql += " AND image IS NOT NULL AND image != ''";
+    }
+
     if (filter.q && filter.q.trim()) {
       const kw = `%${filter.q.trim()}%`;
       sql += ' AND (name LIKE ? OR description LIKE ? OR category LIKE ? OR shop_name LIKE ?)';

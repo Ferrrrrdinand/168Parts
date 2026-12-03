@@ -142,7 +142,7 @@ const PasarinApp = {
     ]);
 
     if (prodRes && prodRes.success && prodRes.data && prodRes.data.length > 0) {
-      this.products = prodRes.data;
+      this.products = prodRes.data.filter(p => Boolean(p.image));
     } else {
       this.products = this.getFallbackProducts();
     }
