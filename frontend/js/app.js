@@ -2161,33 +2161,19 @@ const PasarinApp = {
 
         <!-- Shopee Main Product Layout -->
         <div class="shopee-main-product-layout">
-          <!-- Kiri: Galeri Foto & Video Preview (Persis Screenshot Shopee) -->
+          <!-- Kiri: Galeri Foto Produk -->
           <div class="shopee-gallery-col">
             <div class="shopee-main-media-wrap">
-              ${hasPhoto ? `
-                <img id="shopee-main-product-img" src="${product.image}" alt="${product.name}">
-              ` : `
-                <div class="shopee-preview-canvas" style="width:100%; height:100%; background:linear-gradient(145deg, #1e293b 0%, #0f172a 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; position:relative; padding:24px; text-align:center; box-sizing:border-box;">
-                  <!-- Video play overlay circle persis screenshot Shopee -->
-                  <div style="width:68px; height:68px; border-radius:50%; background:rgba(255,255,255,0.18); border:2.5px solid rgba(255,255,255,0.7); display:flex; align-items:center; justify-content:center; margin-bottom:16px; backdrop-filter:blur(6px); box-shadow:0 6px 20px rgba(0,0,0,0.35);">
-                    <div style="width:0; height:0; border-top:12px solid transparent; border-bottom:12px solid transparent; border-left:18px solid #ffffff; margin-left:4px;"></div>
-                  </div>
-                  <div style="font-size:15px; font-weight:800; color:#f8fafc; letter-spacing:0.3px; margin-bottom:6px;">Pesan sekarang sebelum kehabisan!!</div>
-                  <div style="font-size:12px; color:#cbd5e1; max-width:280px; line-height:1.4;">QC Passed &bull; 100% Produk Baru Grade Original &bull; Stok Fisik Ready Surabaya</div>
-                  <div style="margin-top:14px; display:inline-flex; align-items:center; gap:6px; background:rgba(225,29,72,0.25); border:1px solid rgba(244,63,94,0.4); padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; color:#fecdd3;">
-                    <span>🛡️ Garansi Tes 7 Hari 168 Parts</span>
-                  </div>
-                </div>
-              `}
+              <img id="shopee-main-product-img" src="${hasPhoto ? product.image : 'images/product-placeholder.svg'}" alt="${product.name}" onerror="this.onerror=null; this.src='images/product-placeholder.svg';">
             </div>
 
-            <!-- Thumbnail Strip (Persis Screenshot Shopee: Video, Varian 1, Varian 2) -->
+            <!-- Thumbnail Strip (Foto Utama & Varian) -->
             <div class="shopee-thumbnail-strip">
-              <!-- Video Thumb -->
-              <button type="button" class="shopee-thumb-btn active" title="Video Preview Produk" style="background:#0f172a; display:flex; align-items:center; justify-content:center; border-color:#be123c;">
-                <span style="font-size:18px; color:#ffffff;">▶</span>
-                <span class="thumb-variant-label">Video</span>
-              </button>
+              ${hasPhoto ? `
+                <button type="button" class="shopee-thumb-btn active" title="Foto Utama: ${product.name}" onclick="const img=document.getElementById('shopee-main-product-img'); if(img) img.src='${product.image}';" style="background:#f8fafc; border:1px solid #ee4d2d;">
+                  <img src="${product.image}" alt="${product.name}" style="width:100%; height:100%; object-fit:cover;">
+                </button>
+              ` : ''}
               ${variants.map((v, idx) => `
                 <button type="button" class="shopee-thumb-btn" 
                   title="Lihat Varian: ${v.name}"
@@ -2492,7 +2478,7 @@ const PasarinApp = {
         if (title.includes(name)) {
           btn.classList.add('active');
           btn.style.borderColor = '#ee4d2d';
-        } else if (!title.includes('Video')) {
+        } else {
           btn.classList.remove('active');
           btn.style.borderColor = '#e2e8f0';
         }
