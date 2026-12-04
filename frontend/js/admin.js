@@ -2624,20 +2624,50 @@ const AdminApp = {
 
   async checkDbHealth(showToast = false) {
     const pill = document.getElementById('admin-db-status-pill');
-    const dot = document.getElementById('admin-db-status-dot');
     const text = document.getElementById('admin-db-status-text');
+    const apiBase = (window.PasarinAPI && window.PasarinAPI.BASE_URL) ? window.PasarinAPI.BASE_URL : '/api';
 
-    if (pill) {
-      pill.classList.remove('status-pill-connected', 'status-pill-disconnected', 'status-pill-checking');
-      pill.classList.add('status-pill-no-db');
-      pill.title = 'Belum ada database karena client belum membeli database';
-    }
-    if (text) {
-      text.textContent = 'Belum Ada Database (Client Belum Membeli Database)';
+    if (showToast && pill && text) {
+      pill.classList.remove('status-pill-connected', 'status-pill-disconnected', 'status-pill-no-db');
+      pill.classList.add('status-pill-checking');
+      text.textContent = 'Memeriksa Database...';
     }
 
-    if (showToast) {
-      this.showToast('ℹ️ Status: Belum ada database karena client belum membeli database.');
+    try {
+      const res = await fetch(`${apiBase}/health`, { cache: 'no-store' });
+      const data = await res.json().catch(() => null);
+      const dbInfo = data && data.database ? data.database : {};
+      const connected = Boolean(res.ok && dbInfo.connected);
+
+      if (pill) {
+        pill.classList.remove('status-pill-no-db', 'status-pill-checking', 'status-pill-connected', 'status-pill-disconnected');
+        pill.classList.add(connected ? 'status-pill-connected' : 'status-pill-disconnected');
+        pill.title = connected
+          ? `Live: ${dbInfo.message || 'Database terhubung'} (${dbInfo.databaseName || '-'})`
+          : `Terputus: ${dbInfo.error || dbInfo.message || 'Database tidak merespons'}`;
+      }
+      if (text) {
+        if (connected) {
+          const dbType = String(dbInfo.type || 'db').toUpperCase();
+          const ms = dbInfo.latencyMs !== undefined ? ` • ${dbInfo.latencyMs}ms` : '';
+          text.textContent = `Database Terhubung (${dbType}${ms})`;
+        } else {
+          text.textContent = 'Database Terputus';
+        }
+      }
+      if (showToast) {
+        this.showToast(connected
+          ? `✅ ${dbInfo.message || 'Database terhubung'} (${dbInfo.latencyMs ?? 0}ms)`
+          : `❌ Koneksi database terputus: ${dbInfo.error || 'Server tidak merespons'}`);
+      }
+    } catch (err) {
+      if (pill) {
+        pill.classList.remove('status-pill-no-db', 'status-pill-checking', 'status-pill-connected');
+        pill.classList.add('status-pill-disconnected');
+        pill.title = 'Gagal menghubungi endpoint /api/health';
+      }
+      if (text) text.textContent = 'Database Terputus';
+      if (showToast) this.showToast('❌ Gagal memeriksa status database.');
     }
   },
 

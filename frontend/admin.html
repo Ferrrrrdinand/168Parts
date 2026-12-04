@@ -178,10 +178,10 @@
       </div>
 
       <div class="topbar-right">
-        <!-- Indikator Status Database: Belum Ada Database (Client Belum Membeli Database) -->
-        <div class="status-pill status-pill-no-db" id="admin-db-status-pill" onclick="AdminApp.checkDbHealth(true)" title="Belum ada database karena client belum membeli database">
+        <!-- Indikator Status Database Live -->
+        <div class="status-pill status-pill-checking" id="admin-db-status-pill" onclick="AdminApp.checkDbHealth(true)" title="Klik untuk cek koneksi database secara langsung" style="cursor:pointer;">
           <span class="status-dot" id="admin-db-status-dot"></span>
-          <span id="admin-db-status-text">Belum Ada Database (Client Belum Membeli Database)</span>
+          <span id="admin-db-status-text">Memeriksa Database...</span>
         </div>
 
         <div class="admin-profile-badge" title="Akun Administrator & Penjual 168 Parts">
