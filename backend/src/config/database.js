@@ -21,36 +21,52 @@ class DatabaseManager {
     this.isConnected = false;
     this.lastError = null;
     this.activeUrl = PRIMARY_SUPABASE_URL;
+    this._initPromise = null;
   }
 
   async init() {
-    this.lastError = null;
-
-    if (this.dbType === 'mysql') {
-      return await this.initMysql();
+    if (this.isConnected && ((this.dbType === 'mysql' && this.mysqlPool) || (this.dbType === 'supabase' && this.pgPool))) {
+      return true;
+    }
+    if (this._initPromise) {
+      return await this._initPromise;
     }
 
-    console.log('⚡ [Database] Menghubungkan ke Supabase Cloud PostgreSQL...');
+    this._initPromise = (async () => {
+      this.lastError = null;
 
-    // Coba dengan primary URL terlebih dahulu
-    let connected = await this.tryConnect(this.activeUrl);
-
-    // Jika gagal dan ada fallback URL, coba fallback
-    if (!connected && FALLBACK_SUPABASE_URL && FALLBACK_SUPABASE_URL !== this.activeUrl) {
-      console.warn('⚠️ [Database] Primary pooler gagal, mencoba alternatif pooler port...');
-      connected = await this.tryConnect(FALLBACK_SUPABASE_URL);
-      if (connected) {
-        this.activeUrl = FALLBACK_SUPABASE_URL;
+      if (this.dbType === 'mysql') {
+        return await this.initMysql();
       }
-    }
 
-    if (!connected) {
-      console.error('❌ [Database] Gagal terhubung ke Supabase Cloud! Database lokal dinonaktifkan.');
-      throw new Error(this.lastError ? `Koneksi database Supabase gagal: ${this.lastError.message}` : 'Koneksi database Supabase Cloud gagal.');
-    }
+      console.log('⚡ [Database] Menghubungkan ke Supabase Cloud PostgreSQL...');
 
-    console.log('✅ [Database Cloud] Sistem 100% menggunakan Supabase Cloud (PostgreSQL). Database lokal tidak digunakan.');
-    return true;
+      // Coba dengan primary URL terlebih dahulu
+      let connected = await this.tryConnect(this.activeUrl);
+
+      // Jika gagal dan ada fallback URL, coba fallback
+      if (!connected && FALLBACK_SUPABASE_URL && FALLBACK_SUPABASE_URL !== this.activeUrl) {
+        console.warn('⚠️ [Database] Primary pooler gagal, mencoba alternatif pooler port...');
+        connected = await this.tryConnect(FALLBACK_SUPABASE_URL);
+        if (connected) {
+          this.activeUrl = FALLBACK_SUPABASE_URL;
+        }
+      }
+
+      if (!connected) {
+        console.error('❌ [Database] Gagal terhubung ke Supabase Cloud! Database lokal dinonaktifkan.');
+        throw new Error(this.lastError ? `Koneksi database Supabase gagal: ${this.lastError.message}` : 'Koneksi database Supabase Cloud gagal.');
+      }
+
+      console.log('✅ [Database Cloud] Sistem 100% menggunakan Supabase Cloud (PostgreSQL). Database lokal tidak digunakan.');
+      return true;
+    })();
+
+    try {
+      return await this._initPromise;
+    } finally {
+      this._initPromise = null;
+    }
   }
 
   async initMysql() {
@@ -162,7 +178,7 @@ class DatabaseManager {
   /* ---------------- QUERY EXECUTION (MYSQL / POSTGRESQL) ---------------- */
   async queryMysql(sql, params = []) {
     if (!this.mysqlPool || !this.isConnected) {
-      await this.initMysql();
+      await this.init();
     }
     let mysqlSql = sql
       .replace(/\bILIKE\b/gi, 'LIKE')
