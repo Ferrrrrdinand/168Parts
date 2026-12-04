@@ -1,7 +1,7 @@
 {
   "name": "marketplace",
   "version": "1.0.0",
-  "description": "168 Parts - Marketplace & Katalog Resmi Sparepart HP Surabaya",
+  "description": "168 Part - Official Store & Katalog Sparepart HP (System by Fernova)",
   "main": "backend/src/server.js",
   "scripts": {
     "start": "node backend/src/server.js",

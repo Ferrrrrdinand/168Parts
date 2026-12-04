@@ -81,7 +81,7 @@ app.get(['/api/health', '/health', '/api/health/db', '/health/db'], async (req, 
       error: errorDetail
     },
     timestamp: new Date().toISOString(),
-    service: '168 Parts Surabaya Backend API'
+    service: '168 Part System by Fernova'
   });
 });
 

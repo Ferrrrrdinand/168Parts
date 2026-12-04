@@ -197,7 +197,7 @@ const PasarinI18n = {
       'footer.blog': 'Blog Teknisi HP',
       'footer.shipping': 'Mitra Pengiriman',
       'footer.security': 'Keamanan Transaksi Terjamin',
-      'footer.copyright': '© 2026 168 Parts Surabaya. Seluruh Hak Cipta Dilindungi Undang-Undang.',
+      'footer.copyright': '© 2026 168 Part • System by Fernova. Seluruh Hak Cipta Dilindungi.',
 
       // Login & Register Page
       'login.back_home': '← Kembali ke Beranda',
@@ -416,7 +416,7 @@ const PasarinI18n = {
       'footer.blog': 'Technician Blog',
       'footer.shipping': 'Shipping Partners',
       'footer.security': 'Guaranteed Secure Transactions',
-      'footer.copyright': '© 2026 168 Parts Surabaya. All Rights Reserved.',
+      'footer.copyright': '© 2026 168 Part • System by Fernova. All Rights Reserved.',
 
       // Login & Register Page
       'login.back_home': '← Back to Home',
