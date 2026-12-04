@@ -474,11 +474,11 @@ const PasarinConsignment = {
           <nav style="display:flex; align-items:center; gap:8px; font-size:13px; color:#64748b; margin-bottom:16px;">
             <a href="#/" style="color:#64748b; text-decoration:none;">Beranda</a>
             <span>&rsaquo;</span>
-            <span style="color:#be123c; font-weight:700;">Jual Barang & Sparepart (Titip Jual QC)</span>
+            <span style="color:#ee4d2d; font-weight:700;">Jual Barang & Sparepart (Titip Jual QC)</span>
           </nav>
 
           <!-- Hero Banner -->
-          <div class="c2c-hero-banner" style="background:linear-gradient(135deg, #881337 0%, #be123c 60%, #e11d48 100%); color:#ffffff; border-radius:16px; padding:28px 32px; box-shadow:0 10px 30px rgba(190,18,60,0.25); margin-bottom:24px; position:relative; overflow:hidden;">
+          <div class="c2c-hero-banner" style="background:linear-gradient(135deg, #881337 0%, #ee4d2d 60%, #ff6633 100%); color:#ffffff; border-radius:16px; padding:28px 32px; box-shadow:0 10px 30px rgba(238, 77, 45,0.25); margin-bottom:24px; position:relative; overflow:hidden;">
             <div style="position:relative; z-index:2;">
               <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.18); backdrop-filter:blur(4px); padding:4px 12px; border-radius:20px; font-size:12px; font-weight:800; margin-bottom:12px;">
                 <span>🛡️</span>
@@ -515,16 +515,16 @@ const PasarinConsignment = {
 
           <!-- Tab Navigation -->
           <div class="c2c-tab-nav" style="display:flex; gap:10px; border-bottom:2px solid #e2e8f0; margin-bottom:22px;">
-            <button type="button" class="c2c-tab-btn active" id="btn-tab-form" onclick="PasarinConsignment.switchTab('form')" style="padding:10px 18px; border:none; background:none; font-weight:800; font-size:14px; color:#be123c; border-bottom:3px solid #be123c; cursor:pointer; display:flex; align-items:center; gap:8px;">
+            <button type="button" class="c2c-tab-btn active" id="btn-tab-form" onclick="PasarinConsignment.switchTab('form')" style="padding:10px 18px; border:none; background:none; font-weight:800; font-size:14px; color:#ee4d2d; border-bottom:3px solid #ee4d2d; cursor:pointer; display:flex; align-items:center; gap:8px;">
               <span>📝 Formulir Jual Barang</span>
             </button>
             <button type="button" class="c2c-tab-btn" id="btn-tab-myitems" onclick="PasarinConsignment.switchTab('myitems')" style="padding:10px 18px; border:none; background:none; font-weight:700; font-size:14px; color:#64748b; cursor:pointer; display:flex; align-items:center; gap:8px;">
               <span>📦 Barang Jualan Saya</span>
-              <span style="background:#fee2e2; color:#be123c; font-size:11px; padding:2px 7px; border-radius:10px; font-weight:800;">${myItems.length}</span>
+              <span style="background:#fee2e2; color:#ee4d2d; font-size:11px; padding:2px 7px; border-radius:10px; font-weight:800;">${myItems.length}</span>
             </button>
             <button type="button" class="c2c-tab-btn" id="btn-tab-notifs" onclick="PasarinConsignment.switchTab('notifs')" style="padding:10px 18px; border:none; background:none; font-weight:700; font-size:14px; color:#64748b; cursor:pointer; display:flex; align-items:center; gap:8px;">
               <span>🔔 Pemberitahuan Penjual</span>
-              ${unreadNotifsCount > 0 ? `<span style="background:#be123c; color:#fff; font-size:11px; padding:2px 7px; border-radius:10px; font-weight:800;">${unreadNotifsCount}</span>` : ''}
+              ${unreadNotifsCount > 0 ? `<span style="background:#ee4d2d; color:#fff; font-size:11px; padding:2px 7px; border-radius:10px; font-weight:800;">${unreadNotifsCount}</span>` : ''}
             </button>
           </div>
 
@@ -536,10 +536,10 @@ const PasarinConsignment = {
               <div style="margin-bottom:26px;">
                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
                   <h3 style="font-size:16px; font-weight:800; color:#0f172a; margin:0; display:flex; align-items:center; gap:8px;">
-                    <span style="background:#fee2e2; color:#be123c; width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:900;">1</span>
+                    <span style="background:#fee2e2; color:#ee4d2d; width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:900;">1</span>
                     Upload Foto Barang dari 4 Sisi Wajib
                   </h3>
-                  <span style="font-size:12px; color:#be123c; font-weight:700;">*Wajib 4 Sisi Lengkap</span>
+                  <span style="font-size:12px; color:#ee4d2d; font-weight:700;">*Wajib 4 Sisi Lengkap</span>
                 </div>
                 <p style="font-size:12.5px; color:#64748b; margin:0 0 16px 0;">
                   Untuk memastikan kejujuran kondisi fisik sebelum proses Quality Check (QC), wajib menyertakan foto jelas dari 4 sudut yang berbeda.
@@ -618,7 +618,7 @@ const PasarinConsignment = {
               <!-- SECTION B: DETAIL BARANG -->
               <div style="margin-bottom:26px; border-top:1px solid #f1f5f9; padding-top:20px;">
                 <h3 style="font-size:16px; font-weight:800; color:#0f172a; margin:0 0 16px 0; display:flex; align-items:center; gap:8px;">
-                  <span style="background:#fee2e2; color:#be123c; width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:900;">2</span>
+                  <span style="background:#fee2e2; color:#ee4d2d; width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:900;">2</span>
                   Informasi & Spesifikasi Barang
                 </h3>
 
@@ -660,7 +660,7 @@ const PasarinConsignment = {
 
                   <div>
                     <label style="display:block; font-size:13px; font-weight:700; color:#1e293b; margin-bottom:6px;">Harga Jual yang Diinginkan (Rp) <span style="color:#dc2626;">*</span></label>
-                    <input type="number" id="sell-price" required min="5000" step="1000" placeholder="Contoh: 1500000" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; outline:none; font-weight:700; color:#be123c; box-sizing:border-box;">
+                    <input type="number" id="sell-price" required min="5000" step="1000" placeholder="Contoh: 1500000" style="width:100%; padding:10px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; outline:none; font-weight:700; color:#ee4d2d; box-sizing:border-box;">
                   </div>
                 </div>
 
@@ -673,7 +673,7 @@ const PasarinConsignment = {
               <!-- SECTION C: REKENING & KONTAK PENJUAL -->
               <div style="margin-bottom:26px; border-top:1px solid #f1f5f9; padding-top:20px;">
                 <h3 style="font-size:16px; font-weight:800; color:#0f172a; margin:0 0 6px 0; display:flex; align-items:center; gap:8px;">
-                  <span style="background:#fee2e2; color:#be123c; width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:900;">3</span>
+                  <span style="background:#fee2e2; color:#ee4d2d; width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:900;">3</span>
                   Rekening Pencairan Dana & Kontak Penjual
                 </h3>
                 <p style="font-size:12px; color:#64748b; margin:0 0 14px 0;">
@@ -725,7 +725,7 @@ const PasarinConsignment = {
                 <button type="button" onclick="window.location.hash='#/'" style="background:#f1f5f9; color:#475569; border:none; padding:12px 22px; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer;">
                   Batal
                 </button>
-                <button type="submit" id="btn-submit-sell" style="background:linear-gradient(135deg, #be123c, #9f1239); color:#ffffff; border:none; padding:12px 28px; border-radius:8px; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(190,18,60,0.3); display:flex; align-items:center; gap:8px;">
+                <button type="submit" id="btn-submit-sell" style="background:linear-gradient(135deg, #ee4d2d, #d73211); color:#ffffff; border:none; padding:12px 28px; border-radius:8px; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(238, 77, 45,0.3); display:flex; align-items:center; gap:8px;">
                   <span>🚀 Ajukan Penjualan Sekarang</span>
                 </button>
               </div>
@@ -755,7 +755,7 @@ const PasarinConsignment = {
           <div style="font-size:48px; margin-bottom:12px;">📦</div>
           <h3 style="font-size:18px; font-weight:800; color:#0f172a; margin:0 0 6px 0;">Belum Ada Barang yang Diajukan</h3>
           <p style="font-size:13px; color:#64748b; margin:0 0 18px 0;">Anda belum pernah mengajukan barang untuk dijual di 168 Parts.</p>
-          <button type="button" onclick="PasarinConsignment.switchTab('form')" style="background:#be123c; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer;">
+          <button type="button" onclick="PasarinConsignment.switchTab('form')" style="background:#ee4d2d; color:#fff; border:none; padding:10px 20px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer;">
             + Jual Barang Sekarang
           </button>
         </div>
@@ -793,9 +793,9 @@ const PasarinConsignment = {
                 <div style="display:flex; gap:14px; font-size:12.5px; color:#64748b; margin-bottom:8px;">
                   <span>Kategori: <b>${it.category}</b></span>
                   <span>Kondisi: <b>${it.condition}</b></span>
-                  <span>Harga: <b style="color:#be123c;">${rupiah}</b></span>
+                  <span>Harga: <b style="color:#ee4d2d;">${rupiah}</b></span>
                 </div>
-                ${it.adminNotes ? `<div style="background:#f8fafc; border-left:3px solid #be123c; padding:6px 12px; border-radius:4px; font-size:12px; color:#475569;"><b>Catatan Admin:</b> ${it.adminNotes}</div>` : ''}
+                ${it.adminNotes ? `<div style="background:#f8fafc; border-left:3px solid #ee4d2d; padding:6px 12px; border-radius:4px; font-size:12px; color:#475569;"><b>Catatan Admin:</b> ${it.adminNotes}</div>` : ''}
               </div>
             </div>
           `;
@@ -855,16 +855,16 @@ const PasarinConsignment = {
 
     if (tab === 'form') {
       paneForm.style.display = 'block';
-      btnForm.style.color = '#be123c';
-      btnForm.style.borderBottom = '3px solid #be123c';
+      btnForm.style.color = '#ee4d2d';
+      btnForm.style.borderBottom = '3px solid #ee4d2d';
     } else if (tab === 'myitems') {
       paneMyItems.style.display = 'block';
-      btnMyItems.style.color = '#be123c';
-      btnMyItems.style.borderBottom = '3px solid #be123c';
+      btnMyItems.style.color = '#ee4d2d';
+      btnMyItems.style.borderBottom = '3px solid #ee4d2d';
     } else if (tab === 'notifs') {
       paneNotifs.style.display = 'block';
-      btnNotifs.style.color = '#be123c';
-      btnNotifs.style.borderBottom = '3px solid #be123c';
+      btnNotifs.style.color = '#ee4d2d';
+      btnNotifs.style.borderBottom = '3px solid #ee4d2d';
     }
   },
 

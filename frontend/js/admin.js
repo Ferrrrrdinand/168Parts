@@ -609,7 +609,7 @@ const AdminApp = {
       let returnBadgeHtml = '';
       if (o.returnStatus === 'pending') {
         returnBadgeHtml = `
-          <button type="button" onclick="AdminApp.openReturnReviewModal('${o.id}')" style="margin-top:6px; background:#fff1f2; color:#be123c; border:1px solid #fecdd3; padding:4px 8px; border-radius:5px; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 3px rgba(190,18,60,0.15);">
+          <button type="button" onclick="AdminApp.openReturnReviewModal('${o.id}')" style="margin-top:6px; background:#fff5f1; color:#ee4d2d; border:1px solid #fecdd3; padding:4px 8px; border-radius:5px; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 3px rgba(238, 77, 45,0.15);">
             <span>🔄</span>
             <span>Review Bukti Retur</span>
           </button>
@@ -780,7 +780,7 @@ const AdminApp = {
           <td style="padding: 10px;"><b>${o.id}</b><br><small style="color:#64748b;">${dateStr}</small></td>
           <td style="padding: 10px;">${o.customerName || 'Pelanggan'}<br><small style="color:#64748b;">${o.paymentMethod || 'Transfer'}</small></td>
           <td style="padding: 10px; font-size: 12px;">${itemsList || '-'}</td>
-          <td style="padding: 10px; text-align: right; font-weight: bold; color: #be123c;">Rp${Number(o.totalAmount || 0).toLocaleString('id-ID')}</td>
+          <td style="padding: 10px; text-align: right; font-weight: bold; color: #ee4d2d;">Rp${Number(o.totalAmount || 0).toLocaleString('id-ID')}</td>
           <td style="padding: 10px; text-align: center;"><span style="background:#f1f5f9; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:700;">${o.status}</span></td>
         </tr>
       `;
@@ -799,8 +799,8 @@ const AdminApp = {
         <title>Rekap Laporan Penjualan - 168 Parts Surabaya</title>
         <style>
           body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1e293b; padding: 24px; margin: 0; }
-          .header { border-bottom: 2px solid #be123c; padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
-          .brand { color: #be123c; font-size: 22px; font-weight: 800; }
+          .header { border-bottom: 2px solid #ee4d2d; padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+          .brand { color: #ee4d2d; font-size: 22px; font-weight: 800; }
           .sub { font-size: 12px; color: #64748b; margin-top: 2px; }
           .kpi-box { display: flex; gap: 16px; margin-bottom: 20px; }
           .kpi-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 18px; flex: 1; }
@@ -816,7 +816,7 @@ const AdminApp = {
       </head>
       <body>
         <div class="no-print" style="margin-bottom: 16px; display: flex; justify-content: flex-end; gap: 8px;">
-          <button onclick="window.print()" style="background:#be123c; color:#fff; border:none; padding:8px 18px; font-weight:700; border-radius:6px; cursor:pointer;">🖨️ Cetak / Simpan PDF</button>
+          <button onclick="window.print()" style="background:#ee4d2d; color:#fff; border:none; padding:8px 18px; font-weight:700; border-radius:6px; cursor:pointer;">🖨️ Cetak / Simpan PDF</button>
           <button onclick="window.close()" style="background:#e2e8f0; color:#334155; border:none; padding:8px 14px; font-weight:600; border-radius:6px; cursor:pointer;">Tutup</button>
         </div>
 
@@ -827,7 +827,7 @@ const AdminApp = {
             <div class="sub">Dicetak pada: ${printDate}</div>
           </div>
           <div style="text-align: right;">
-            <div style="font-weight: 800; font-size: 16px; color: #be123c;">REKAP PENJUALAN TOKO</div>
+            <div style="font-weight: 800; font-size: 16px; color: #ee4d2d;">REKAP PENJUALAN TOKO</div>
             <div style="font-size: 12px; color: #64748b;">Periode: Seluruh Transaksi Penjualan</div>
           </div>
         </div>
@@ -835,7 +835,7 @@ const AdminApp = {
         <div class="kpi-box">
           <div class="kpi-item">
             <div class="kpi-title">Total Pendapatan (Omzet)</div>
-            <div class="kpi-val" style="color: #be123c;">Rp${totalRevenue.toLocaleString('id-ID')}</div>
+            <div class="kpi-val" style="color: #ee4d2d;">Rp${totalRevenue.toLocaleString('id-ID')}</div>
           </div>
           <div class="kpi-item">
             <div class="kpi-title">Total Transaksi Selesai</div>
@@ -862,9 +862,9 @@ const AdminApp = {
             ${rowsHtml}
           </tbody>
           <tfoot>
-            <tr style="background: #fff1f2; font-weight: bold;">
-              <td colspan="4" style="padding: 12px; text-align: right; color: #9f1239;">TOTAL KESELURUHAN PENDAPATAN:</td>
-              <td style="padding: 12px; text-align: right; color: #be123c; font-size: 15px;">Rp${totalRevenue.toLocaleString('id-ID')}</td>
+            <tr style="background: #fff5f1; font-weight: bold;">
+              <td colspan="4" style="padding: 12px; text-align: right; color: #d73211;">TOTAL KESELURUHAN PENDAPATAN:</td>
+              <td style="padding: 12px; text-align: right; color: #ee4d2d; font-size: 15px;">Rp${totalRevenue.toLocaleString('id-ID')}</td>
               <td></td>
             </tr>
           </tfoot>
@@ -1452,7 +1452,7 @@ const AdminApp = {
       body.innerHTML = `
         <!-- Ringkasan Info Pelanggan & Pesanan -->
         <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:16px 18px; margin-bottom:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; font-size:12.5px;">
-          <div>No. Pesanan: <b style="color:#be123c;">${ret.orderId}</b></div>
+          <div>No. Pesanan: <b style="color:#ee4d2d;">${ret.orderId}</b></div>
           <div>Nama Pembeli: <b style="color:#0f172a;">${ret.userName || 'Pelanggan'}</b></div>
           <div>Waktu Pengajuan: <b style="color:#0f172a;">${dateFormatted} WIB</b></div>
           <div>Status Saat Ini: <b style="color:${ret.status === 'Disetujui' ? '#059669' : (ret.status === 'Ditolak' ? '#dc2626' : '#d97706')};">${ret.status}</b></div>
@@ -1517,7 +1517,7 @@ const AdminApp = {
             <button type="button" class="btn-secondary" onclick="AdminApp.closeReturnReviewModal()">Tutup</button>
             
             <div style="display:flex; gap:10px;">
-              <button type="button" onclick="AdminApp.submitReturnReview('${ret.id}', 'Ditolak')" style="background:#fee2e2; color:#be123c; border:1px solid #fecdd3; padding:8px 16px; border-radius:8px; font-weight:700; font-size:12.5px; cursor:pointer;">
+              <button type="button" onclick="AdminApp.submitReturnReview('${ret.id}', 'Ditolak')" style="background:#fee2e2; color:#ee4d2d; border:1px solid #fecdd3; padding:8px 16px; border-radius:8px; font-weight:700; font-size:12.5px; cursor:pointer;">
                 ❌ Tolak Pengembalian
               </button>
               <button type="button" onclick="AdminApp.submitReturnReview('${ret.id}', 'Disetujui')" style="background:linear-gradient(135deg, #059669 0%, #047857 100%); color:#ffffff; border:none; padding:8px 18px; border-radius:8px; font-weight:800; font-size:12.5px; cursor:pointer; box-shadow:0 2px 8px rgba(5,150,105,0.3);">
@@ -1640,7 +1640,7 @@ const AdminApp = {
     }
 
     // Palette warna avatar inisial
-    const avatarColors = ['#be123c', '#0284c7', '#059669', '#d97706', '#7c3aed', '#db2777', '#475569'];
+    const avatarColors = ['#ee4d2d', '#0284c7', '#059669', '#d97706', '#7c3aed', '#db2777', '#475569'];
 
     tbody.innerHTML = list.map((c, index) => {
       const color = avatarColors[index % avatarColors.length];
@@ -1654,7 +1654,7 @@ const AdminApp = {
       const isBuyer = c.role !== 'admin';
       const roleBadge = isBuyer
         ? `<span style="background:rgba(217,119,6,0.1); color:#b45309; border:1px solid rgba(217,119,6,0.25); font-size:10px; font-weight:800; padding:2px 7px; border-radius:12px; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;">⭐ MEMBER 168</span>`
-        : `<span style="background:rgba(190,18,60,0.1); color:#be123c; border:1px solid rgba(190,18,60,0.25); font-size:10px; font-weight:800; padding:2px 7px; border-radius:12px; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;">🛡️ ADMIN</span>`;
+        : `<span style="background:rgba(238, 77, 45,0.1); color:#ee4d2d; border:1px solid rgba(238, 77, 45,0.25); font-size:10px; font-weight:800; padding:2px 7px; border-radius:12px; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;">🛡️ ADMIN</span>`;
 
       const pointsFormatted = Number(c.points || 0).toLocaleString('id-ID');
       const ordersCount = Number(c.totalOrders || 0);
@@ -1724,7 +1724,7 @@ const AdminApp = {
             ${orderBadge}
           </td>
           <td style="padding:14px 16px; text-align:right; white-space:nowrap;">
-            <span style="font-weight:800; color:${ordersCount > 0 ? '#be123c' : '#94a3b8'}; font-size:13px; font-family:ui-monospace, monospace; white-space:nowrap;">${spentFormatted}</span>
+            <span style="font-weight:800; color:${ordersCount > 0 ? '#ee4d2d' : '#94a3b8'}; font-size:13px; font-family:ui-monospace, monospace; white-space:nowrap;">${spentFormatted}</span>
           </td>
           <td style="padding:14px 16px; text-align:center; font-size:12px; color:#64748b; font-weight:600; white-space:nowrap;">
             ${createdDate}
@@ -1812,7 +1812,7 @@ const AdminApp = {
                   } else if (ord.status === 'Sampai di Tujuan' || ord.status === 'Selesai') {
                     statusBadge = `<span style="background:#ecfdf5; color:#047857; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700;">✅ Selesai</span>`;
                   } else if (ord.returnStatus && ord.returnStatus !== 'none') {
-                    statusBadge = `<span style="background:#fff1f2; color:#be123c; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700;">🔄 Retur: ${ord.returnStatus}</span>`;
+                    statusBadge = `<span style="background:#fff5f1; color:#ee4d2d; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700;">🔄 Retur: ${ord.returnStatus}</span>`;
                   }
 
                   return `
@@ -1823,7 +1823,7 @@ const AdminApp = {
                       </td>
                       <td style="padding:10px 12px; color:#475569;">${ordDate}</td>
                       <td style="padding:10px 12px; max-width:240px;">${itemsSummary || '-'}</td>
-                      <td style="padding:10px 12px; text-align:right; font-weight:800; color:#be123c;">
+                      <td style="padding:10px 12px; text-align:right; font-weight:800; color:#ee4d2d;">
                         Rp${Number(ord.totalAmount || 0).toLocaleString('id-ID')}
                       </td>
                       <td style="padding:10px 12px; text-align:center;">
@@ -1839,9 +1839,9 @@ const AdminApp = {
 
       body.innerHTML = `
         <!-- Profile Banner Card -->
-        <div style="background:linear-gradient(135deg, #be123c 0%, #881337 100%); border-radius:12px; padding:20px; color:#fff; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px; box-shadow:0 4px 14px rgba(190,18,60,0.25);">
+        <div style="background:linear-gradient(135deg, #ee4d2d 0%, #881337 100%); border-radius:12px; padding:20px; color:#fff; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px; box-shadow:0 4px 14px rgba(238, 77, 45,0.25);">
           <div style="display:flex; align-items:center; gap:16px;">
-            <div style="width:58px; height:58px; border-radius:50%; background:#fff; color:#be123c; font-size:22px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.2);">
+            <div style="width:58px; height:58px; border-radius:50%; background:#fff; color:#ee4d2d; font-size:22px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.2);">
               ${initials}
             </div>
             <div>
@@ -1859,7 +1859,7 @@ const AdminApp = {
             </div>
           </div>
           <div style="background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); border-radius:10px; padding:10px 16px; text-align:center; min-width:130px;">
-            <div style="font-size:11px; color:#ffe4e6; font-weight:700; text-transform:uppercase;">Saldo 168 Points</div>
+            <div style="font-size:11px; color:#ffece6; font-weight:700; text-transform:uppercase;">Saldo 168 Points</div>
             <div style="font-size:22px; font-weight:900; color:#fff; display:flex; align-items:center; justify-content:center; gap:6px; margin-top:2px;">
               <span>🪙</span>
               <span>${Number(c.points || 0).toLocaleString('id-ID')}</span>
@@ -1875,7 +1875,7 @@ const AdminApp = {
           </div>
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px;">
             <div style="font-size:12px; font-weight:700; color:#64748b;">Akumulasi Belanja</div>
-            <div style="font-size:20px; font-weight:900; color:#be123c; margin-top:4px;">Rp${Number(c.totalSpent || 0).toLocaleString('id-ID')}</div>
+            <div style="font-size:20px; font-weight:900; color:#ee4d2d; margin-top:4px;">Rp${Number(c.totalSpent || 0).toLocaleString('id-ID')}</div>
           </div>
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px;">
             <div style="font-size:12px; font-weight:700; color:#64748b;">Rata-rata per Pesanan</div>
@@ -2332,7 +2332,7 @@ const AdminApp = {
       setVal('cfg-b-left-p2', left.pills ? left.pills[1] : '⚡ Promo Pengguna Baru: Diskon 50RB');
       setVal('cfg-b-left-p3', left.pills ? left.pills[2] : '⭐ Sparepart Presisi Siap Kirim');
       setVal('cfg-b-left-img', left.modelImage || 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=320');
-      setVal('cfg-b-left-color', left.bgGradient || 'linear-gradient(135deg, #881337 0%, #be123c 100%)');
+      setVal('cfg-b-left-color', left.bgGradient || 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)');
       setVal('cfg-b-left-url', left.targetUrl || 'login.html?promo=newuser#register');
     }
 
@@ -2344,7 +2344,7 @@ const AdminApp = {
       setVal('cfg-b-right-p2-val', right.pill2Val || '100RB');
       setVal('cfg-b-right-img1', right.modelImage1 || 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=240');
       setVal('cfg-b-right-img2', right.modelImage2 || 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=240');
-      setVal('cfg-b-right-color', right.bgGradient || 'linear-gradient(135deg, #4c0519 0%, #9f1239 50%, #be123c 100%)');
+      setVal('cfg-b-right-color', right.bgGradient || 'linear-gradient(135deg, #c92a10 0%, #d73211 50%, #ee4d2d 100%)');
       setVal('cfg-b-right-url', right.targetUrl || '#promo');
     }
 
@@ -2359,7 +2359,7 @@ const AdminApp = {
     const p2Val = document.getElementById('cfg-b-left-p2')?.value || '⚡ Promo Pengguna Baru: Diskon 50RB';
     const p3Val = document.getElementById('cfg-b-left-p3')?.value || '⭐ Sparepart Presisi Siap Kirim';
     const imgVal = document.getElementById('cfg-b-left-img')?.value || 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=320';
-    const colorVal = document.getElementById('cfg-b-left-color')?.value || 'linear-gradient(135deg, #881337 0%, #be123c 100%)';
+    const colorVal = document.getElementById('cfg-b-left-color')?.value || 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)';
     const leftUrlVal = document.getElementById('cfg-b-left-url')?.value || 'login.html?promo=newuser#register';
 
     const prevLeftBox = document.getElementById('prev-left-box');
@@ -2388,7 +2388,7 @@ const AdminApp = {
     const rp2Val = document.getElementById('cfg-b-right-p2-val')?.value || '100RB';
     const rImg1 = document.getElementById('cfg-b-right-img1')?.value || 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=240';
     const rImg2 = document.getElementById('cfg-b-right-img2')?.value || 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=240';
-    const rColor = document.getElementById('cfg-b-right-color')?.value || 'linear-gradient(135deg, #4c0519 0%, #9f1239 50%, #be123c 100%)';
+    const rColor = document.getElementById('cfg-b-right-color')?.value || 'linear-gradient(135deg, #c92a10 0%, #d73211 50%, #ee4d2d 100%)';
     const rightUrlVal = document.getElementById('cfg-b-right-url')?.value || '#promo';
 
     const prevRightBox = document.getElementById('prev-right-box');
@@ -2433,7 +2433,7 @@ const AdminApp = {
           document.getElementById('cfg-b-left-p3')?.value || '⭐ Sparepart Presisi Siap Kirim'
         ],
         modelImage: document.getElementById('cfg-b-left-img')?.value || 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=320',
-        bgGradient: document.getElementById('cfg-b-left-color')?.value || 'linear-gradient(135deg, #881337 0%, #be123c 100%)',
+        bgGradient: document.getElementById('cfg-b-left-color')?.value || 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)',
         targetUrl: document.getElementById('cfg-b-left-url')?.value.trim() || 'login.html?promo=newuser#register'
       },
       right: {
@@ -2444,7 +2444,7 @@ const AdminApp = {
         pill2Val: document.getElementById('cfg-b-right-p2-val')?.value || '100RB',
         modelImage1: document.getElementById('cfg-b-right-img1')?.value || 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=240',
         modelImage2: document.getElementById('cfg-b-right-img2')?.value || 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=240',
-        bgGradient: document.getElementById('cfg-b-right-color')?.value || 'linear-gradient(135deg, #4c0519 0%, #9f1239 50%, #be123c 100%)',
+        bgGradient: document.getElementById('cfg-b-right-color')?.value || 'linear-gradient(135deg, #c92a10 0%, #d73211 50%, #ee4d2d 100%)',
         targetUrl: document.getElementById('cfg-b-right-url')?.value.trim() || '#promo'
       }
     };
@@ -2618,7 +2618,7 @@ const AdminApp = {
     }
     toast.style.cssText = `
       position: fixed; top: 20px; right: 24px; z-index: 99999;
-      background: ${isError ? '#be123c' : '#047857'}; color: #ffffff; padding: 12px 20px;
+      background: ${isError ? '#ee4d2d' : '#047857'}; color: #ffffff; padding: 12px 20px;
       border-radius: 8px; font-weight: 700; font-size: 13.5px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.25); transition: all 0.3s ease;
     `;
@@ -2770,7 +2770,7 @@ const AdminApp = {
       return;
     }
 
-    const avatarColors = ['#be123c', '#0284c7', '#059669', '#d97706', '#7c3aed', '#db2777', '#475569'];
+    const avatarColors = ['#ee4d2d', '#0284c7', '#059669', '#d97706', '#7c3aed', '#db2777', '#475569'];
 
     container.innerHTML = list.map((r, idx) => {
       const color = avatarColors[idx % avatarColors.length];
@@ -2892,7 +2892,7 @@ const AdminApp = {
 
     header.innerHTML = `
       <div style="display:flex; align-items:center; gap:12px;">
-        <div style="width:42px; height:42px; border-radius:50%; background:#be123c; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; box-shadow:0 2px 6px rgba(190,18,60,0.25);">
+        <div style="width:42px; height:42px; border-radius:50%; background:#ee4d2d; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; box-shadow:0 2px 6px rgba(238, 77, 45,0.25);">
           ${(r.customerName || 'U').slice(0, 2).toUpperCase()}
         </div>
         <div>
@@ -2937,7 +2937,7 @@ const AdminApp = {
       if (m.senderType === 'admin') {
         return `
           <div style="display:flex; justify-content:flex-end; margin-bottom:4px;">
-            <div style="max-width:75%; background:#be123c; color:#ffffff; padding:10px 14px; border-radius:14px 14px 2px 14px; box-shadow:0 2px 8px rgba(190,18,60,0.25);">
+            <div style="max-width:75%; background:#ee4d2d; color:#ffffff; padding:10px 14px; border-radius:14px 14px 2px 14px; box-shadow:0 2px 8px rgba(238, 77, 45,0.25);">
               <div style="font-size:10.5px; font-weight:800; color:#fecdd3; margin-bottom:3px; display:flex; align-items:center; gap:4px;">
                 <span>🛡️ ${m.senderName || 'Admin 168 Parts'}</span>
               </div>
@@ -3186,7 +3186,7 @@ const AdminApp = {
     }
 
     const catBadge = {
-      promo: '<span style="background:#fff1f2; color:#be123c; border:1px solid #fecdd3; padding:4px 10px; border-radius:9999px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">🎟️ Promo & Diskon</span>',
+      promo: '<span style="background:#fff5f1; color:#ee4d2d; border:1px solid #fecdd3; padding:4px 10px; border-radius:9999px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">🎟️ Promo & Diskon</span>',
       info: '<span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:4px 10px; border-radius:9999px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">📦 Info Produk</span>',
       system: '<span style="background:#f8fafc; color:#475569; border:1px solid #e2e8f0; padding:4px 10px; border-radius:9999px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">⚙️ Sistem Toko</span>'
     };
@@ -3197,7 +3197,7 @@ const AdminApp = {
       }) : '-';
       
       const badge = catBadge[bc.category] || catBadge['system'];
-      const actionHtml = bc.action_url ? `<div style="margin-top:5px;"><a href="${bc.action_url}" target="_blank" style="font-size:11.5px; color:#be123c; text-decoration:none; font-weight:700; display:inline-flex; align-items:center; gap:4px;">🔗 ${bc.action_label || 'Tautan'}</a></div>` : '';
+      const actionHtml = bc.action_url ? `<div style="margin-top:5px;"><a href="${bc.action_url}" target="_blank" style="font-size:11.5px; color:#ee4d2d; text-decoration:none; font-weight:700; display:inline-flex; align-items:center; gap:4px;">🔗 ${bc.action_label || 'Tautan'}</a></div>` : '';
 
       return `
         <tr style="border-bottom:1px solid #f1f5f9;">
@@ -3252,7 +3252,7 @@ const AdminApp = {
     if (prevBtn) prevBtn.textContent = labelVal;
 
     const catMeta = {
-      promo: { label: 'PROMO TOKO', icon: '🎟️', color: '#be123c', bg: '#ffe4e6' },
+      promo: { label: 'PROMO TOKO', icon: '🎟️', color: '#ee4d2d', bg: '#ffece6' },
       info: { label: 'RESTOK & INFO', icon: '📦', color: '#1d4ed8', bg: '#dbeafe' },
       system: { label: 'PENGUMUMAN TOKO', icon: '⚙️', color: '#475569', bg: '#f1f5f9' }
     };

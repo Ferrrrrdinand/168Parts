@@ -460,7 +460,7 @@ const PasarinI18n = {
         ],
         modelImage: 'images/white-product.svg',
         modelAlt: 'Foto Produk Sparepart & Alat Servis HP 168 Parts',
-        bgGradient: 'linear-gradient(135deg, #881337 0%, #be123c 100%)',
+        bgGradient: 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)',
         targetUrl: 'login.html?promo=newuser#register',
         actionText: 'Daftar & Klaim 50RB ↗',
         actionIcon: '🎁'
@@ -522,7 +522,7 @@ const PasarinI18n = {
         ],
         modelImage: 'images/white-product.svg',
         modelAlt: '168 Parts Phone Spare Parts & Repair Tools Photo',
-        bgGradient: 'linear-gradient(135deg, #881337 0%, #be123c 100%)',
+        bgGradient: 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)',
         targetUrl: 'login.html?promo=newuser#register',
         actionText: 'Register & Claim 50K ↗',
         actionIcon: '🎁'
@@ -825,7 +825,7 @@ const PasarinI18n = {
     if (pillsWrap) {
       if (lang === 'en') {
         pillsWrap.innerHTML = `
-          <button type="button" class="chat-pill" style="background:#fff1f2; color:#be123c; border-color:#fecdd3; font-weight:800;" onclick="PasarinChatBot.sendQuickPrompt('Contact Admin CS')">👨‍💻 Contact Admin CS</button>
+          <button type="button" class="chat-pill" style="background:#fff5f1; color:#ee4d2d; border-color:#fecdd3; font-weight:800;" onclick="PasarinChatBot.sendQuickPrompt('Contact Admin CS')">👨‍💻 Contact Admin CS</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Order Status')">📦 Order Status</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('LCD & Battery Stock')">🔍 LCD & Battery Stock</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Promos & Vouchers')">🎟️ Promos & Vouchers</button>
@@ -834,7 +834,7 @@ const PasarinI18n = {
         `;
       } else {
         pillsWrap.innerHTML = `
-          <button type="button" class="chat-pill" style="background:#fff1f2; color:#be123c; border-color:#fecdd3; font-weight:800;" onclick="PasarinChatBot.sendQuickPrompt('Hubungi Admin CS')">👨‍💻 Hubungi Admin CS</button>
+          <button type="button" class="chat-pill" style="background:#fff5f1; color:#ee4d2d; border-color:#fecdd3; font-weight:800;" onclick="PasarinChatBot.sendQuickPrompt('Hubungi Admin CS')">👨‍💻 Hubungi Admin CS</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Cek Status Pesanan')">📦 Status Pesanan</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Tanya Stok LCD & Baterai')">🔍 Stok LCD & Baterai</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Voucher & Promo Diskon')">🎟️ Promo & Voucher</button>

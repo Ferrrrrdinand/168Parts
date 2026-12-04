@@ -6,10 +6,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --admin-primary: #be123c;
-  --admin-primary-dark: #9f1239;
-  --admin-primary-light: #e11d48;
-  --admin-primary-subtle: #fff1f2;
+  --admin-primary: #ee4d2d;
+  --admin-primary-dark: #d73211;
+  --admin-primary-light: #ff6633;
+  --admin-primary-subtle: #fff5f1;
   --admin-accent: #f43f5e;
   
   --admin-bg: #f8fafc;
@@ -162,10 +162,10 @@ body {
 }
 
 .sidebar-nav-item.active {
-  background: linear-gradient(135deg, #be123c 0%, #e11d48 100%);
+  background: linear-gradient(135deg, #ee4d2d 0%, #ff6633 100%);
   color: #ffffff;
   font-weight: 700;
-  box-shadow: 0 3px 12px rgba(190, 18, 60, 0.4);
+  box-shadow: 0 3px 12px rgba(238, 77, 45, 0.4);
   position: relative;
 }
 
@@ -206,11 +206,11 @@ body {
 }
 
 .bc-preset-chip:hover {
-  background: #fff1f2;
+  background: #fff5f1;
   border-color: #fecdd3;
-  color: #be123c;
+  color: #ee4d2d;
   transform: translateY(-1px);
-  box-shadow: 0 3px 6px rgba(190, 18, 60, 0.15);
+  box-shadow: 0 3px 6px rgba(238, 77, 45, 0.15);
 }
 
 .bc-preset-chip:active {
@@ -355,13 +355,13 @@ body {
 
 /* 🔴 MERAH: Database Terputus / Gagal Terkoneksi */
 .status-pill.status-pill-disconnected {
-  background: #fff1f2;
-  color: #be123c;
+  background: #fff5f1;
+  color: #ee4d2d;
   border: 1px solid #fecdd3;
 }
 
 .status-pill.status-pill-disconnected .status-dot {
-  background: #e11d48;
+  background: #ff6633;
   box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.35);
   animation: pulseDbRed 1.8s infinite;
 }
@@ -619,7 +619,7 @@ body {
 
 .btn-primary,
 .btn-admin-primary {
-  background: #be123c !important;
+  background: #ee4d2d !important;
   color: #ffffff !important;
   font-size: 13px !important;
   font-weight: 800 !important;
@@ -631,14 +631,14 @@ body {
   cursor: pointer !important;
   border: none !important;
   transition: all 0.2s ease !important;
-  box-shadow: 0 4px 12px rgba(190, 18, 60, 0.25) !important;
+  box-shadow: 0 4px 12px rgba(238, 77, 45, 0.25) !important;
 }
 
 .btn-primary:hover,
 .btn-admin-primary:hover {
-  background: #9f1239 !important;
+  background: #d73211 !important;
   transform: translateY(-1px) !important;
-  box-shadow: 0 6px 16px rgba(190, 18, 60, 0.35) !important;
+  box-shadow: 0 6px 16px rgba(238, 77, 45, 0.35) !important;
 }
 
 /* Table Responsive */
@@ -802,8 +802,8 @@ body {
 
 /* Saat aktif (ON) */
 input:checked + .toggle-slider {
-  background-color: #be123c !important; /* Soft Red Brand 168 Parts */
-  box-shadow: 0 2px 8px rgba(190, 18, 60, 0.35);
+  background-color: #ee4d2d !important; /* Soft Red Brand 168 Parts */
+  box-shadow: 0 2px 8px rgba(238, 77, 45, 0.35);
 }
 
 input:checked + .toggle-slider:before {
@@ -1259,16 +1259,16 @@ input:checked + .toggle-slider:after {
   justify-content: center;
   font-size: 28px;
   margin-bottom: 18px;
-  background: #ffe4e6;
-  color: #be123c;
+  background: #ffece6;
+  color: #ee4d2d;
   border: 1px solid #fecdd3;
   box-shadow: 0 0 0 6px rgba(254, 205, 211, 0.45);
   transition: all 0.2s ease;
 }
 
 .confirm-modal-icon-wrap.is-danger {
-  background: #ffe4e6;
-  color: #be123c;
+  background: #ffece6;
+  color: #ee4d2d;
   border-color: #fecdd3;
   box-shadow: 0 0 0 6px rgba(254, 205, 211, 0.45);
 }
@@ -1343,12 +1343,12 @@ input:checked + .toggle-slider:after {
   justify-content: center;
   gap: 6px;
   color: #ffffff;
-  background: linear-gradient(135deg, #be123c 0%, #9f1239 100%);
-  box-shadow: 0 4px 14px rgba(190, 18, 60, 0.35);
+  background: linear-gradient(135deg, #ee4d2d 0%, #d73211 100%);
+  box-shadow: 0 4px 14px rgba(238, 77, 45, 0.35);
 }
 
 .btn-confirm-proceed:hover {
-  box-shadow: 0 6px 20px rgba(190, 18, 60, 0.45);
+  box-shadow: 0 6px 20px rgba(238, 77, 45, 0.45);
   transform: translateY(-1px);
   filter: brightness(1.05);
 }
@@ -1384,10 +1384,10 @@ input:checked + .toggle-slider:after {
 }
 
 .admin-chat-filter-btn.active {
-  background: #be123c;
+  background: #ee4d2d;
   color: #ffffff;
-  border-color: #be123c;
-  box-shadow: 0 2px 6px rgba(190, 18, 60, 0.25);
+  border-color: #ee4d2d;
+  box-shadow: 0 2px 6px rgba(238, 77, 45, 0.25);
 }
 
 .admin-chat-room-item {
@@ -1408,7 +1408,7 @@ input:checked + .toggle-slider:after {
 
 .admin-chat-room-item.active {
   background: #fdf2f4;
-  border-left: 3px solid #be123c;
+  border-left: 3px solid #ee4d2d;
 }
 
 .admin-chat-room-avatar {

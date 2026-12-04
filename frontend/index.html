@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light only">
-  <title>168 Parts | Pusat Sparepart & Alat Servis HP Terlengkap Surabaya</title>
+  <title>168 Part | Pusat Sparepart & Alat Servis HP Terlengkap</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=4.4">
-  <link rel="stylesheet" href="css/gmaps-picker.css?v=2.9">
-  <link rel="stylesheet" href="css/responsive-sensor.css?v=4.1">
-  <link rel="stylesheet" href="css/animations.css?v=2.9">
+  <link rel="stylesheet" href="css/style.css?v=5.0">
+  <link rel="stylesheet" href="css/gmaps-picker.css?v=3.0">
+  <link rel="stylesheet" href="css/responsive-sensor.css?v=5.0">
+  <link rel="stylesheet" href="css/animations.css?v=3.0">
   <!-- Leaflet Map CSS & JS untuk Pemilihan Lokasi GMaps -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -54,9 +54,9 @@
 
       <!-- Info & Progress Details -->
       <div class="shopping-loader-info">
-        <div class="brand-chip" style="background: rgba(190, 18, 60, 0.08); color: #be123c;">
-          <span class="chip-dot" style="background: #be123c;"></span>
-          <span>168 Parts Surabaya • Official</span>
+        <div class="brand-chip" style="background: rgba(238, 77, 45, 0.08); color: #ee4d2d;">
+          <span class="chip-dot" style="background: #ee4d2d;"></span>
+          <span>168 Part • Official</span>
         </div>
         <h3 class="shopping-title">Pusat Sparepart & Alat Servis<span class="animated-dots">...</span></h3>
         <p class="shopping-subtitle" id="loader-status-text">Menyiapkan katalog resmi & promo terbaik...</p>
@@ -165,12 +165,12 @@
               <button type="button" class="lang-option-item active" onclick="PasarinI18n.setLanguage('id')" id="lang-opt-id" style="width:100%; text-align:left; background:none; border:none; padding:8px 12px; font-size:12.5px; font-weight:700; color:#0f172a; border-radius:6px; cursor:pointer; display:flex; align-items:center; gap:8px;">
                 <span style="font-size:16px;">🇮🇩</span>
                 <span>Bahasa Indonesia</span>
-                <span class="lang-check" id="check-id" style="margin-left:auto; color:#be123c; font-weight:900;">✓</span>
+                <span class="lang-check" id="check-id" style="margin-left:auto; color:#ee4d2d; font-weight:900;">✓</span>
               </button>
               <button type="button" class="lang-option-item" onclick="PasarinI18n.setLanguage('en')" id="lang-opt-en" style="width:100%; text-align:left; background:none; border:none; padding:8px 12px; font-size:12.5px; font-weight:700; color:#0f172a; border-radius:6px; cursor:pointer; display:flex; align-items:center; gap:8px;">
                 <span style="font-size:16px;">🇬🇧</span>
                 <span>English (US)</span>
-                <span class="lang-check" id="check-en" style="margin-left:auto; color:#be123c; font-weight:900; display:none;">✓</span>
+                <span class="lang-check" id="check-en" style="margin-left:auto; color:#ee4d2d; font-weight:900; display:none;">✓</span>
               </button>
             </div>
           </div>
@@ -186,11 +186,11 @@
 
       <!-- Search & Cart -->
       <div class="sr">
-        <a class="logo" href="#/" title="168 Parts Surabaya">
+        <a class="logo" href="#/" title="168 Part Official Store">
           <div class="shopee-logo-icon pasarin-logo-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path><text x="12" y="15" font-size="6" font-weight="900" fill="currentColor" text-anchor="middle" font-family="sans-serif">168</text></svg>
           </div>
-          <span>168 Parts</span>
+          <span>168 Part</span>
         </a>
 
         <div class="cart-header-title-wrap" id="cart-header-title" style="display: none;">
@@ -226,7 +226,7 @@
       <!-- Hero Banner (Shopee Style Split Banners) -->
       <section class="hero-shopee-row" id="hero-shopee-banners">
         <!-- Banner Kiri: 168 Parts Hero (Bisa Diklik ke Web / YouTube / Promo) -->
-        <div class="hero-shopee-left" id="hero-banner-left" role="button" tabindex="0" title="Klik Banner Promosi (Buka Link / Video)" aria-label="Banner Promosi Utama (Klik untuk membuka)" onclick="if(window.PasarinApp) window.PasarinApp.onHeroBannerLeftClick(event);" style="background: linear-gradient(135deg, #4c0519 0%, #9f1239 100%);">
+        <div class="hero-shopee-left" id="hero-banner-left" role="button" tabindex="0" title="Klik Banner Promosi (Buka Link / Video)" aria-label="Banner Promosi Utama (Klik untuk membuka)" onclick="if(window.PasarinApp) window.PasarinApp.onHeroBannerLeftClick(event);" style="background: linear-gradient(135deg, #d73211 0%, #ee4d2d 60%, #ff6633 100%);">
           <div class="banner-action-pill" id="banner-left-action" style="position: absolute; top: 12px; right: 14px; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; border: 1px solid rgba(255,255,255,0.25); z-index: 5; pointer-events: none;">
             <span id="banner-action-icon">📱</span>
             <span id="banner-action-text">Lihat Produk ↗</span>
@@ -621,7 +621,7 @@
           <!-- Koin 168 Parts Row (1 Poin = Rp1 Tukar Saat Checkout) -->
           <div class="shopee-chk-row coin-row" id="chk-coin-row" style="cursor: pointer;" onclick="const chk = document.getElementById('chk-use-coins-toggle'); if(chk && !chk.disabled) { chk.checked = !chk.checked; PasarinCart.toggleUseCoins(chk.checked); }">
             <div class="chk-row-left">
-              <span class="coin-s-badge" style="background:#be123c; color:#fff; font-size:12px; font-weight:900;">🪙</span>
+              <span class="coin-s-badge" style="background:#ee4d2d; color:#fff; font-size:12px; font-weight:900;">🪙</span>
               <span class="chk-label-bold">Koin 168 Parts</span>
               <span class="coin-note-muted" id="chk-coin-status-note">Tukarkan Poin (1 Poin = Rp1) • Saldo: <b id="chk-coin-balance-display">0</b></span>
             </div>
@@ -680,7 +680,7 @@
                 <span class="calc-value val-red" id="chk-calc-voucher-diskon">-Rp0</span>
               </div>
               <div class="calc-row" id="chk-calc-coins-row" style="display:none;">
-                <span class="calc-label">Tukar Koin 168 Parts <span class="badge-point-rule" style="background:#fee2e2; color:#be123c;">(1 Poin = Rp1)</span></span>
+                <span class="calc-label">Tukar Koin 168 Parts <span class="badge-point-rule" style="background:#fee2e2; color:#ee4d2d;">(1 Poin = Rp1)</span></span>
                 <span class="calc-value val-red" id="chk-calc-coins-redeemed">-Rp0</span>
               </div>
               <div class="calc-row" id="chk-calc-savings-row" style="display:none; color:#059669; font-size:12px; font-weight:700; padding:4px 0;">
@@ -772,7 +772,7 @@
             <a href="javascript:void(0)" onclick="if(window.PasarinApp) window.PasarinApp.openNotificationModal()" class="profile-nav-item" style="position:relative;">
               <span class="nav-tree-icon">🔔</span>
               <span data-i18n="prof.nav_notifications">Notifikasi Toko</span>
-              <span id="prof-notif-badge" style="display:none; margin-left:auto; background:#be123c; color:#ffffff; font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px;">0</span>
+              <span id="prof-notif-badge" style="display:none; margin-left:auto; background:#ee4d2d; color:#ffffff; font-size:10px; font-weight:800; padding:1px 6px; border-radius:10px;">0</span>
             </a>
 
             <!-- Voucher Saya -->
@@ -788,16 +788,16 @@
             </a>
 
             <!-- Kanal Penjual & Admin -->
-            <a href="#/jual-barang" class="profile-nav-item profile-nav-titip-jual" style="background:#fff1f2; border:1px solid #fecdd3; border-radius:8px; padding:10px 12px; margin:10px 0 4px; color:#be123c; font-weight:800; display:flex; align-items:center; gap:8px; text-decoration:none; box-shadow:0 2px 4px rgba(190,18,60,0.05);">
+            <a href="#/jual-barang" class="profile-nav-item profile-nav-titip-jual" style="background:#fff5f1; border:1px solid #fecdd3; border-radius:8px; padding:10px 12px; margin:10px 0 4px; color:#ee4d2d; font-weight:800; display:flex; align-items:center; gap:8px; text-decoration:none; box-shadow:0 2px 4px rgba(238, 77, 45,0.05);">
               <span class="nav-tree-icon" style="font-size:16px;">📦</span>
               <div style="flex:1;">
-                <div style="font-size:12.5px; line-height:1.2; font-weight:800; color:#be123c;">Titip Jual Barang</div>
-                <div style="font-size:10.5px; color:#9f1239; font-weight:600; opacity:0.85;">QC Offline & Kirim ke Admin</div>
+                <div style="font-size:12.5px; line-height:1.2; font-weight:800; color:#ee4d2d;">Titip Jual Barang</div>
+                <div style="font-size:10.5px; color:#d73211; font-weight:600; opacity:0.85;">QC Offline & Kirim ke Admin</div>
               </div>
-              <span style="background:#be123c; color:#ffffff; font-size:9.5px; font-weight:800; padding:2px 6px; border-radius:4px;">BARU</span>
+              <span style="background:#ee4d2d; color:#ffffff; font-size:9.5px; font-weight:800; padding:2px 6px; border-radius:4px;">BARU</span>
             </a>
 
-            <a href="admin.html" class="profile-nav-item" style="color: #be123c; font-weight: 700; margin-top: 12px; border-top: 1px dashed #e2e8f0; padding-top: 10px;">
+            <a href="admin.html" class="profile-nav-item" style="color: #ee4d2d; font-weight: 700; margin-top: 12px; border-top: 1px dashed #e2e8f0; padding-top: 10px;">
               <span class="nav-tree-icon">⚙️</span>
               <span data-i18n="prof.nav_seller">Kanal Penjual (Admin)</span>
             </a>
@@ -812,15 +812,15 @@
             <p class="profile-card-subtitle" data-i18n="prof.subtitle">Kelola informasi profil Anda untuk mengontrol, melindungi dan mengamankan akun</p>
           </div>
 
-          <div style="background:linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); border:1px solid #fecdd3; border-radius:10px; padding:14px 18px; margin:16px 24px 0 24px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; box-shadow:0 2px 6px rgba(190,18,60,0.04);">
+          <div style="background:linear-gradient(135deg, #fff5f1 0%, #ffece6 100%); border:1px solid #fecdd3; border-radius:10px; padding:14px 18px; margin:16px 24px 0 24px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; box-shadow:0 2px 6px rgba(238, 77, 45,0.04);">
             <div style="display:flex; align-items:center; gap:12px;">
-              <div style="font-size:26px; background:#ffffff; width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 5px rgba(190,18,60,0.1);">📦</div>
+              <div style="font-size:26px; background:#ffffff; width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 5px rgba(238, 77, 45,0.1);">📦</div>
               <div>
-                <h4 style="margin:0 0 3px 0; font-size:13.5px; font-weight:800; color:#be123c;">Punya Sparepart / Alat Servis Bekas? Titip Jual di 168 Parts!</h4>
+                <h4 style="margin:0 0 3px 0; font-size:13.5px; font-weight:800; color:#ee4d2d;">Punya Sparepart / Alat Servis Bekas? Titip Jual di 168 Parts!</h4>
                 <p style="margin:0; font-size:11.5px; color:#475569; line-height:1.4;">Kirim pengajuan foto 4 sisi ke admin, jalani Quality Check (QC) di toko offline Surabaya, dan uang langsung ditransfer ke rekening Anda setelah barang tiba.</p>
               </div>
             </div>
-            <a href="#/jual-barang" style="background:#be123c; color:#ffffff; padding:8px 16px; border-radius:6px; font-size:12px; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 3px 8px rgba(190,18,60,0.2); white-space:nowrap;">
+            <a href="#/jual-barang" style="background:#ee4d2d; color:#ffffff; padding:8px 16px; border-radius:6px; font-size:12px; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:6px; box-shadow:0 3px 8px rgba(238, 77, 45,0.2); white-space:nowrap;">
               <span>🚀 Mulai Titip Jual</span>
             </a>
           </div>
@@ -997,15 +997,15 @@
               <div class="profile-form-row profile-row-submit" style="margin-top:24px;">
                 <div class="profile-form-label"></div>
                 <div class="profile-form-field">
-                  <button type="submit" class="btn-shopee-save-profile" id="btn-save-password" style="background:#be123c; color:#fff; font-weight:700; padding:10px 24px; border-radius:4px; border:none; cursor:pointer;">
+                  <button type="submit" class="btn-shopee-save-profile" id="btn-save-password" style="background:#ee4d2d; color:#fff; font-weight:700; padding:10px 24px; border-radius:4px; border:none; cursor:pointer;">
                     Konfirmasi Ubah Password
                   </button>
                 </div>
               </div>
 
               <!-- Kotak Panduan Keamanan Akun -->
-              <div style="margin-top:30px; background:#fff1f2; border:1px solid #fecdd3; border-radius:8px; padding:16px 20px;">
-                <div style="font-weight:700; color:#be123c; font-size:13px; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+              <div style="margin-top:30px; background:#fff5f1; border:1px solid #fecdd3; border-radius:8px; padding:16px 20px;">
+                <div style="font-weight:700; color:#ee4d2d; font-size:13px; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
                   <span>🛡️</span>
                   <span>Pedoman Keamanan Sandi 168 Parts:</span>
                 </div>
@@ -1035,11 +1035,11 @@
           <span>&rsaquo;</span>
           <a href="javascript:void(0)" onclick="if(window.PasarinApp) window.PasarinApp.openOrdersModal();" style="color:#64748b; text-decoration:none;">Pesanan Saya</a>
           <span>&rsaquo;</span>
-          <span style="color:#be123c; font-weight:700;">Ajukan Pengembalian Barang</span>
+          <span style="color:#ee4d2d; font-weight:700;">Ajukan Pengembalian Barang</span>
         </nav>
 
         <!-- Header Banner Pengembalian -->
-        <div style="background:linear-gradient(135deg, #be123c 0%, #881337 100%); color:#ffffff; border-radius:14px; padding:24px 28px; box-shadow:0 8px 24px rgba(190,18,60,0.22); margin-bottom:24px; position:relative; overflow:hidden;">
+        <div style="background:linear-gradient(135deg, #ee4d2d 0%, #881337 100%); color:#ffffff; border-radius:14px; padding:24px 28px; box-shadow:0 8px 24px rgba(238, 77, 45,0.22); margin-bottom:24px; position:relative; overflow:hidden;">
           <div style="position:relative; z-index:2;">
             <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:20px; font-size:11.5px; font-weight:700; margin-bottom:10px;">
               <span>🛡️</span>
@@ -1091,7 +1091,7 @@
 
       <!-- Filter Kategori Promo -->
       <div class="promo-tabs-bar" id="promo-tabs-bar" style="display:flex; align-items:center; background:#ffffff; padding:12px 24px; border-bottom:1px solid #f1f5f9; gap:8px; overflow-x:auto; scrollbar-width:none; box-sizing:border-box;">
-        <button type="button" class="promo-tab-item active" id="promo-tab-all" onclick="PasarinApp.filterPromoTab('all', this)" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; height:36px; min-height:36px; padding:0 16px; line-height:1; border-radius:9999px; font-size:12.5px; font-weight:700; background:linear-gradient(135deg, #be123c 0%, #e11d48 100%); color:#ffffff; border:1.5px solid #be123c; box-shadow:0 3px 10px rgba(190, 18, 60, 0.28); cursor:pointer; white-space:nowrap; flex-shrink:0; box-sizing:border-box;">
+        <button type="button" class="promo-tab-item active" id="promo-tab-all" onclick="PasarinApp.filterPromoTab('all', this)" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; height:36px; min-height:36px; padding:0 16px; line-height:1; border-radius:9999px; font-size:12.5px; font-weight:700; background:linear-gradient(135deg, #ee4d2d 0%, #ff6633 100%); color:#ffffff; border:1.5px solid #ee4d2d; box-shadow:0 3px 10px rgba(238, 77, 45, 0.28); cursor:pointer; white-space:nowrap; flex-shrink:0; box-sizing:border-box;">
           <span class="tab-label" id="promo-tab-lbl-all" style="line-height:1; font-weight:700; color:#ffffff;" data-i18n="modal_promo.tab_all">Semua Promo</span>
         </button>
         <button type="button" class="promo-tab-item" onclick="PasarinApp.filterPromoTab('ongkir', this)" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; height:36px; min-height:36px; padding:0 16px; line-height:1; border-radius:9999px; font-size:12.5px; font-weight:700; background:#f8fafc; color:#475569; border:1.5px solid #e2e8f0; cursor:pointer; white-space:nowrap; flex-shrink:0; box-sizing:border-box;">
@@ -1225,7 +1225,7 @@
   <script src="js/auth.js?v=4.0"></script>
   <script src="js/cart.js?v=4.0"></script>
   <script src="js/consignment.js?v=4.0"></script>
-  <script src="js/app.js?v=4.6"></script>
+  <script src="js/app.js?v=5.0"></script>
   <script src="js/chatbot.js?v=3.0"></script>
   <script src="js/sensor.js?v=4.1"></script>
 </body>

@@ -211,7 +211,7 @@ const PasarinChatBot = {
 
         <!-- Quick Suggestion Pills -->
         <div class="chatbot-quick-pills" id="chatbot-quick-pills">
-          <button type="button" class="chat-pill" style="background:#fff1f2; color:#be123c; border-color:#fecdd3; font-weight:800;" onclick="PasarinChatBot.sendQuickPrompt('Hubungi Admin CS')">👨‍💻 Hubungi Admin CS</button>
+          <button type="button" class="chat-pill" style="background:#fff5f1; color:#ee4d2d; border-color:#fecdd3; font-weight:800;" onclick="PasarinChatBot.sendQuickPrompt('Hubungi Admin CS')">👨‍💻 Hubungi Admin CS</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Cek Status Pesanan')">📦 Status Pesanan</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Tanya Stok LCD & Baterai')">🔍 Stok LCD & Baterai</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Voucher & Promo Diskon')">🎟️ Promo & Voucher</button>
@@ -490,13 +490,13 @@ const PasarinChatBot = {
       if (isAdmin) {
         return `
           <div class="chat-msg chat-msg-admin" style="display:flex; align-items:flex-start; gap:8px; margin-bottom:8px;">
-            <div style="width:30px; height:30px; border-radius:50%; background:#be123c; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; flex-shrink:0; box-shadow:0 2px 6px rgba(190,18,60,0.3);">
+            <div style="width:30px; height:30px; border-radius:50%; background:#ee4d2d; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; flex-shrink:0; box-shadow:0 2px 6px rgba(238, 77, 45,0.3);">
               🛡️
             </div>
-            <div class="chat-bubble chat-bubble-admin" style="background:#fff1f2; border:1px solid #fecdd3; color:#1e293b; border-radius:14px 14px 14px 2px; padding:10px 14px; max-width:82%; box-shadow:0 1px 4px rgba(0,0,0,0.04);">
-              <div style="font-size:10px; font-weight:800; color:#be123c; margin-bottom:4px; display:flex; align-items:center; gap:5px;">
+            <div class="chat-bubble chat-bubble-admin" style="background:#fff5f1; border:1px solid #fecdd3; color:#1e293b; border-radius:14px 14px 14px 2px; padding:10px 14px; max-width:82%; box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+              <div style="font-size:10px; font-weight:800; color:#ee4d2d; margin-bottom:4px; display:flex; align-items:center; gap:5px;">
                 <span>🛡️ ADMIN CS 168 PARTS</span>
-                <span style="background:#be123c; color:#fff; font-size:9px; padding:1px 5px; border-radius:6px;">OFFICIAL</span>
+                <span style="background:#ee4d2d; color:#fff; font-size:9px; padding:1px 5px; border-radius:6px;">OFFICIAL</span>
               </div>
               <div class="chat-text" style="font-size:12.5px; line-height:1.45;">${this.formatBotText(m.text)}</div>
               <span class="chat-time" style="font-size:10px; color:#94a3b8; display:block; text-align:right; margin-top:4px;">${m.timestamp}</span>
@@ -710,7 +710,7 @@ const PasarinChatBot = {
       const cardsHtml = matches.map(p => {
         const priceFmt = 'Rp' + Number(p.price || 0).toLocaleString('id-ID');
         const origPriceFmt = p.originalPrice ? `<del style="color:#94a3b8; font-size:11px; margin-right:4px;">Rp${Number(p.originalPrice).toLocaleString('id-ID')}</del>` : '';
-        const discBadge = p.discountPercent ? `<span style="background:#be123c; color:#fff; font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:3px;">-${p.discountPercent}%</span>` : '';
+        const discBadge = p.discountPercent ? `<span style="background:#ee4d2d; color:#fff; font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:3px;">-${p.discountPercent}%</span>` : '';
 
         return `
           <div class="chat-prod-card" onclick="PasarinApp.openProductDetail('${p.id}'); PasarinChatBot.closeChat();" title="Klik untuk lihat detail & spesifikasi produk">

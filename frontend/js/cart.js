@@ -979,7 +979,7 @@ const PasarinCart = {
       elCoinDiscountVal.textContent = (this.useCoins && coinsToUse > 0)
         ? `[-${this.formatRupiah(coinsToUse)}]`
         : `[-Rp0]`;
-      elCoinDiscountVal.style.color = (this.useCoins && coinsToUse > 0) ? '#be123c' : '#94a3b8';
+      elCoinDiscountVal.style.color = (this.useCoins && coinsToUse > 0) ? '#ee4d2d' : '#94a3b8';
       elCoinDiscountVal.style.fontWeight = (this.useCoins && coinsToUse > 0) ? '700' : 'normal';
     }
     if (elCoinsRow) {
@@ -1558,7 +1558,7 @@ const PasarinCart = {
             <strong style="font-family: monospace; color: #0f172a;">${order.id}</strong>
           </div>
           ${order.redeemedPoints > 0 ? `
-          <div style="display: flex; justify-content: space-between; color: #be123c;">
+          <div style="display: flex; justify-content: space-between; color: #ee4d2d;">
             <span>Potongan Koin 168 (1 Poin = Rp1):</span>
             <strong>-${this.formatRupiah(order.redeemedPoints)} (${order.redeemedPoints.toLocaleString('id-ID')} Poin)</strong>
           </div>

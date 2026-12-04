@@ -35,7 +35,7 @@ const PasarinAnimations = {
     const canvas = this.initConfettiCanvas();
     const ctx = this.confettiCtx;
     const count = 140;
-    const colors = ['#be123c', '#e11d48', '#f59e0b', '#fbbf24', '#10b981', '#3b82f6', '#8b5cf6'];
+    const colors = ['#ee4d2d', '#ff6633', '#f59e0b', '#fbbf24', '#10b981', '#3b82f6', '#8b5cf6'];
     const emojis = ['🪙', '✨', '🎉', '⭐'];
 
     this.confettiParticles = [];
@@ -149,7 +149,7 @@ const PasarinAnimations = {
     if (customImg && !customImg.includes('unsplash.com')) {
       particle.style.backgroundImage = `url('${customImg}')`;
     } else {
-      particle.style.backgroundColor = '#be123c';
+      particle.style.backgroundColor = '#ee4d2d';
       particle.style.display = 'flex';
       particle.style.alignItems = 'center';
       particle.style.justifyContent = 'center';
