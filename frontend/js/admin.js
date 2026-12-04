@@ -2262,18 +2262,152 @@ const AdminApp = {
     }
   },
 
-  populateBannerProductSelects() {
+  populateBannerProductSelects(filterQuery = '', targetSide = null) {
     const leftSelect = document.getElementById('cfg-b-left-prod-select');
     const rightSelect = document.getElementById('cfg-b-right-prod-select');
     if (!this.products || this.products.length === 0) return;
 
-    const optionsHtml = '<option value="">-- Pilih Produk untuk Ditautkan Otomatis --</option>' +
-      this.products.map(p => `
-        <option value="${p.id}">[${p.category || 'Sparepart'}] ${p.name} (Rp${Number(p.price || 0).toLocaleString('id-ID')})</option>
+    const q = String(filterQuery || '').trim().toLowerCase();
+    const sorted = [...this.products]
+      .sort((a, b) => (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0))
+      .filter(p => !q || String(p.name || '').toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q))
+      .slice(0, 120);
+
+    const optionsHtml = '<option value="">-- Pilih Produk (' + sorted.length + ' teratas) --</option>' +
+      sorted.map(p => `
+        <option value="${p.id}">[${p.soldCount || 0} terjual] ${p.name} (Rp${Number(p.price || 0).toLocaleString('id-ID')})</option>
       `).join('');
 
-    if (leftSelect) leftSelect.innerHTML = optionsHtml;
-    if (rightSelect) rightSelect.innerHTML = optionsHtml;
+    if ((!targetSide || targetSide === 'left') && leftSelect) leftSelect.innerHTML = optionsHtml;
+    if ((!targetSide || targetSide === 'right') && rightSelect) rightSelect.innerHTML = optionsHtml;
+  },
+
+  filterBannerProducts(side, query) {
+    this.populateBannerProductSelects(query, side);
+  },
+
+  pickBannerColor(side, gradient) {
+    const sel = document.getElementById(`cfg-b-${side}-color`);
+    if (sel) sel.value = gradient;
+    this.updateBannerPreview();
+  },
+
+  handleBannerImageUpload(targetInputId, fileInput) {
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 600;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        const target = document.getElementById(targetInputId);
+        if (target) target.value = dataUrl;
+        this.updateBannerPreview();
+        this.showToast('✓ Gambar berhasil diupload ke preview banner!');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  },
+
+  applyBannerTemplate(templateKey) {
+    const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    const topProd = [...(this.products || [])].sort((a, b) => (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0))[0];
+    const topImg = (topProd && topProd.image) || 'images/categories/cat-lcd.svg';
+
+    const templates = {
+      terlaris: {
+        lBadge: '🔥 PRODUK TERLARIS 168 PART',
+        lTitle: (topProd && topProd.name) || 'Lem LCD Touchscreen & Backdoor Terlaris',
+        lP1: '⭐ Terjual Terbanyak Bulan Ini',
+        lP2: '🚚 Ready Stok Kota Bekasi - Kirim Hari Ini',
+        lP3: '🛡️ Kualitas Teruji Teknisi Profesional',
+        lImg: topImg,
+        lColor: 'linear-gradient(135deg, #d73211 0%, #ee4d2d 60%, #ff6633 100%)',
+        lUrl: topProd ? `#/product/${topProd.id}` : '#produk',
+        rTitle: 'Promo & Voucher 168 Part',
+        rP1T: 'DISKON S.D.', rP1V: '50%',
+        rP2T: 'VOUCHER', rP2V: '100RB',
+        rColor: 'linear-gradient(135deg, #c92a10 0%, #d73211 50%, #ee4d2d 100%)',
+        rUrl: '#promo'
+      },
+      flashsale: {
+        lBadge: '⚡ FLASH SALE 24 JAM',
+        lTitle: 'Harga Spesial Teknisi & Grosir Sparepart HP',
+        lP1: '🔥 Diskon Ekstra Hingga 50%',
+        lP2: '🎁 Voucher Tambahan s.d. 100RB',
+        lP3: '💳 Bisa COD & Transfer Instan',
+        lImg: topImg,
+        lColor: 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)',
+        lUrl: '#/search?q=flash',
+        rTitle: 'Flash Sale Hari Ini',
+        rP1T: 'HEMAT', rP1V: '50%',
+        rP2T: 'GRATIS', rP2V: 'ONGKIR',
+        rColor: 'linear-gradient(135deg, #c92a10 0%, #d73211 50%, #ee4d2d 100%)',
+        rUrl: '#promo'
+      },
+      lcd: {
+        lBadge: '📱 RESTOK LCD & IC ORIGINAL',
+        lTitle: 'LCD Touchscreen & IC Chipset Lengkap Siap Pasang',
+        lP1: '✨ Layar Jernih, Presisi & Responsif',
+        lP2: '🛡️ Garansi Tes Sebelum Lem',
+        lP3: '📦 Packing Bubble Wrap Tebal Aman',
+        lImg: 'images/categories/cat-lcd.svg',
+        lColor: 'linear-gradient(135deg, #0369a1 0%, #0284c7 100%)',
+        lUrl: '#/search?category=LCD+%26+Layar',
+        rTitle: 'Spesial Kategori LCD',
+        rP1T: 'GARANSI', rP1V: 'TES',
+        rP2T: 'VOUCHER', rP2V: '50RB',
+        rColor: 'linear-gradient(135deg, #0e7490 0%, #0891b2 100%)',
+        rUrl: '#/search?category=LCD+%26+Layar'
+      },
+      tools: {
+        lBadge: '🛠️ ALAT SERVIS PROFESIONAL',
+        lTitle: 'Solder Station, Blower, Mikroskop & Plat BGA',
+        lP1: '🔧 Peralatan Standar Counter & Lab',
+        lP2: '⚙️ Stok Lengkap 2.000+ Item Terlaris',
+        lP3: '🚀 Pengiriman Cepat Seluruh Indonesia',
+        lImg: 'images/categories/cat-tools.svg',
+        lColor: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+        lUrl: '#/search?category=Alat+Servis',
+        rTitle: 'Paket Hemat Teknisi',
+        rP1T: 'PROMO', rP1V: 'GROSIR',
+        rP2T: 'KUPON', rP2V: '100RB',
+        rColor: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+        rUrl: '#promo'
+      }
+    };
+
+    const t = templates[templateKey];
+    if (!t) return;
+    setVal('cfg-b-left-badge', t.lBadge);
+    setVal('cfg-b-left-title', t.lTitle);
+    setVal('cfg-b-left-p1', t.lP1);
+    setVal('cfg-b-left-p2', t.lP2);
+    setVal('cfg-b-left-p3', t.lP3);
+    setVal('cfg-b-left-img', t.lImg);
+    setVal('cfg-b-left-color', t.lColor);
+    setVal('cfg-b-left-url', t.lUrl);
+    setVal('cfg-b-right-title', t.rTitle);
+    setVal('cfg-b-right-p1-title', t.rP1T);
+    setVal('cfg-b-right-p1-val', t.rP1V);
+    setVal('cfg-b-right-p2-title', t.rP2T);
+    setVal('cfg-b-right-p2-val', t.rP2V);
+    setVal('cfg-b-right-color', t.rColor);
+    setVal('cfg-b-right-url', t.rUrl);
+    this.updateBannerPreview();
+    this.showToast('✨ Template diterapkan! Klik "Simpan Banner" untuk menerbitkan.');
   },
 
   applyBannerPreset(side, url) {
@@ -2293,30 +2427,23 @@ const AdminApp = {
       inputEl.value = `#/product/${productId}`;
     }
 
-    // Optional quick banner auto-fill hint
-    if (prod && side === 'left') {
+    const autoFill = document.getElementById(`cfg-b-${side}-autofill`)?.checked !== false;
+    if (prod && autoFill && side === 'left') {
       const titleInput = document.getElementById('cfg-b-left-title');
       const badgeInput = document.getElementById('cfg-b-left-badge');
-      if (confirm(`Apakah Anda juga ingin memperbarui Judul & Badge Banner Kiri dengan produk "${prod.name}"?`)) {
-        if (titleInput) titleInput.value = prod.name;
-        if (badgeInput) badgeInput.value = '🔥 PRODUK TERBARU 168 PARTS';
-        if (prod.image) {
-          const imgInput = document.getElementById('cfg-b-left-img');
-          if (imgInput) imgInput.value = prod.image;
-        }
-      }
-    } else if (prod && side === 'right') {
+      const imgInput = document.getElementById('cfg-b-left-img');
+      if (titleInput) titleInput.value = prod.name;
+      if (badgeInput) badgeInput.value = '🔥 PRODUK TERLARIS 168 PART';
+      if (prod.image && imgInput) imgInput.value = prod.image;
+    } else if (prod && autoFill && side === 'right') {
       const titleInput = document.getElementById('cfg-b-right-title');
-      if (confirm(`Apakah Anda ingin memperbarui Judul Banner Kanan dengan produk "${prod.name}"?`)) {
-        if (titleInput) titleInput.value = prod.name;
-        if (prod.image) {
-          const img1Input = document.getElementById('cfg-b-right-img1');
-          if (img1Input) img1Input.value = prod.image;
-        }
-      }
+      const img1Input = document.getElementById('cfg-b-right-img1');
+      if (titleInput) titleInput.value = prod.name;
+      if (prod.image && img1Input) img1Input.value = prod.image;
     }
 
     this.updateBannerPreview();
+    if (prod) this.showToast(`✓ Produk "${prod.name.slice(0, 32)}..." ditautkan ke banner!`);
   },
 
   populateBannerForm() {
