@@ -91,8 +91,8 @@ class UserModel {
     if (!email) return null;
     const cleanEmail = email.trim().toLowerCase();
     const rows = await dbManager.query(
-      'SELECT * FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1',
-      [cleanEmail]
+      'SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) OR LOWER(name) = LOWER(?) LIMIT 1',
+      [cleanEmail, cleanEmail, cleanEmail]
     );
     if (rows && rows.length > 0) {
       return this.formatUser(rows[0]);
