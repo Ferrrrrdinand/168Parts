@@ -14,8 +14,9 @@ const isServerless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_N
 
 class DatabaseManager {
   constructor() {
-    this.dbType = 'supabase';
+    this.dbType = (process.env.DB_TYPE || 'supabase').toLowerCase() === 'mysql' ? 'mysql' : 'supabase';
     this.pgPool = null;
+    this.mysqlPool = null;
     this.supabaseClient = null;
     this.isConnected = false;
     this.lastError = null;
@@ -23,8 +24,13 @@ class DatabaseManager {
   }
 
   async init() {
-    console.log('⚡ [Database] Menghubungkan ke Supabase Cloud PostgreSQL...');
     this.lastError = null;
+
+    if (this.dbType === 'mysql') {
+      return await this.initMysql();
+    }
+
+    console.log('⚡ [Database] Menghubungkan ke Supabase Cloud PostgreSQL...');
 
     // Coba dengan primary URL terlebih dahulu
     let connected = await this.tryConnect(this.activeUrl);
@@ -45,6 +51,47 @@ class DatabaseManager {
 
     console.log('✅ [Database Cloud] Sistem 100% menggunakan Supabase Cloud (PostgreSQL). Database lokal tidak digunakan.');
     return true;
+  }
+
+  async initMysql() {
+    const host = process.env.DB_HOST || '127.0.0.1';
+    const port = Number(process.env.DB_PORT || 3306);
+    const user = process.env.DB_USER || 'root';
+    const password = process.env.DB_PASSWORD || '';
+    const database = process.env.DB_NAME || 'pasarin_db';
+
+    console.log(`⚡ [Database] Menghubungkan ke MySQL (${host}:${port}/${database})...`);
+    try {
+      const mysql = require('mysql2/promise');
+      if (this.mysqlPool) {
+        try { await this.mysqlPool.end(); } catch (e) {}
+      }
+      this.mysqlPool = mysql.createPool({
+        host,
+        port,
+        user,
+        password,
+        database,
+        waitForConnections: true,
+        connectionLimit: 10,
+        queueLimit: 0,
+        charset: 'utf8mb4'
+      });
+      await this.mysqlPool.query('SELECT 1');
+      this.isConnected = true;
+      console.log(`🐬 [MySQL] Berhasil terhubung ke database: "${database}"`);
+      return true;
+    } catch (err) {
+      this.isConnected = false;
+      this.mysqlPool = null;
+      this.lastError = {
+        message: err.message,
+        code: err.code || 'MYSQL_ERROR',
+        timestamp: new Date().toISOString()
+      };
+      console.error('❌ [Database MySQL] Gagal terhubung:', err.message);
+      throw new Error(`Koneksi database MySQL gagal: ${err.message}`);
+    }
   }
 
   /* ---------------- COBA KONEKSI KE POOLER ---------------- */
@@ -112,8 +159,31 @@ class DatabaseManager {
     return this.supabaseClient;
   }
 
-  /* ---------------- QUERY EXECUTION (POSTGRESQL) ---------------- */
+  /* ---------------- QUERY EXECUTION (MYSQL / POSTGRESQL) ---------------- */
+  async queryMysql(sql, params = []) {
+    if (!this.mysqlPool || !this.isConnected) {
+      await this.initMysql();
+    }
+    let mysqlSql = sql
+      .replace(/\bILIKE\b/gi, 'LIKE')
+      .replace(/is_flash_sale\s*=\s*true/gi, 'is_flash_sale = 1')
+      .replace(/is_flash_sale\s*=\s*false/gi, 'is_flash_sale = 0')
+      .replace(/is_active\s*=\s*true/gi, 'is_active = 1')
+      .replace(/is_active\s*=\s*false/gi, 'is_active = 0');
+
+    const [rows] = await this.mysqlPool.query(mysqlSql, params);
+    const trimmed = sql.trim().toUpperCase();
+    if (trimmed.startsWith('SELECT') || trimmed.startsWith('SHOW')) {
+      return rows;
+    }
+    return [{ affectedRows: rows.affectedRows || 0, insertId: rows.insertId || null, rows }];
+  }
+
   async query(sql, params = []) {
+    if (this.dbType === 'mysql') {
+      return await this.queryMysql(sql, params);
+    }
+
     if (!this.pgPool || !this.isConnected) {
       await this.init();
     }
