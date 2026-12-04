@@ -9198,3 +9198,250 @@ body.viewing-cart-checkout .shopee-chat-fab {
     border-radius: 5px !important;
   }
 }
+
+/* =========================================================
+   SHOPEE-STYLE 168 PART STORE HEADER & SORT TABS
+   ========================================================= */
+.shopee-shop-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  background: #ffffff;
+  border-radius: 4px;
+  padding: 18px 24px;
+  margin-top: 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  border: 1px solid #ececec;
+}
+
+.shop-card-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(135deg, #2d2624 0%, #4e241b 100%);
+  color: #ffffff;
+  padding: 14px 18px;
+  border-radius: 6px;
+  min-width: 360px;
+}
+
+.shop-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.shop-avatar-circle {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ee4d2d 0%, #ff7337 100%);
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+}
+
+.shop-badge-starplus {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ee4d2d;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 3px;
+  border: 1px solid #ffffff;
+  white-space: nowrap;
+}
+
+.shop-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.shop-title-name {
+  font-size: 19px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.shop-status-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.shop-online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  display: inline-block;
+}
+
+.shop-action-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.btn-shop-follow,
+.btn-shop-chat {
+  padding: 5px 12px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+  transition: all 0.15s ease;
+}
+
+.btn-shop-follow:hover,
+.btn-shop-chat:hover,
+.btn-shop-follow.following {
+  background: #ee4d2d;
+  border-color: #ee4d2d;
+}
+
+.shop-card-stats {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(170px, 1fr));
+  gap: 14px 28px;
+}
+
+.shop-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.shop-stat-item .stat-val {
+  color: #ee4d2d;
+  font-weight: 700;
+}
+
+.shop-stat-item .stat-val span {
+  color: #64748b;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.shopee-sort-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #ededed;
+  padding: 12px 18px;
+  border-radius: 3px;
+  margin-top: 16px;
+  margin-bottom: 12px;
+}
+
+.sort-bar-label {
+  font-size: 13.5px;
+  color: #555555;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sort-bar-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.home-sort-tab {
+  background: #ffffff;
+  color: #333333;
+  border: 1px solid #e2e8f0;
+  border-radius: 2px;
+  padding: 7px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.home-sort-tab:hover {
+  border-color: #ee4d2d;
+  color: #ee4d2d;
+}
+
+.home-sort-tab.active {
+  background: #ee4d2d;
+  border-color: #ee4d2d;
+  color: #ffffff;
+}
+
+/* Shopee-style 6-column product grid & crisp card border hover */
+#view-home .grid {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+
+#view-home .grid .cd {
+  border-radius: 2px;
+  border: 1px solid transparent;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+#view-home .grid .cd:hover {
+  border-color: #ee4d2d;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(238, 77, 45, 0.14);
+}
+
+@media (max-width: 1100px) {
+  #view-home .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .shopee-shop-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .shop-card-left {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  #view-home .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .shopee-shop-card {
+    padding: 12px;
+  }
+  .shop-card-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+  }
+  .shopee-sort-bar {
+    padding: 10px 12px;
+    overflow-x: auto;
+  }
+  .sort-bar-tabs {
+    flex-wrap: nowrap;
+  }
+  .home-sort-tab {
+    white-space: nowrap;
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+}

@@ -97,11 +97,14 @@ const PasarinApp = {
   formatSoldCount(count) {
     const n = Number(count) || 0;
     const isEn = window.PasarinI18n && window.PasarinI18n.currentLang === 'en';
+    if (n <= 0) {
+      return isEn ? 'Ready Stock' : 'Stok Ready';
+    }
     if (n >= 1000) {
       const k = (n / 1000).toFixed(1).replace('.0', '').replace('.', isEn ? '.' : ',');
       return isEn ? `${k}k+ sold` : `${k}rb+ terjual`;
     }
-    return isEn ? `${n}+ sold` : `${n}+ terjual`;
+    return isEn ? `${n} sold/mo` : `${n} terjual/bln`;
   },
 
   renderIcon(name, cls = 'i') {
@@ -1441,12 +1444,34 @@ const PasarinApp = {
     `).join('');
   },
 
+  setHomeSort(sortKey, btnEl) {
+    this.homeSort = sortKey || 'top_sales';
+    document.querySelectorAll('.home-sort-tab').forEach((b) => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    this.renderHomeGrid(48);
+  },
+
   renderHomeGrid(limit = 48) {
     const gridEl = document.getElementById('grid');
     if (!gridEl) return;
 
     this._homeGridLimit = limit;
-    const sorted = [...this.products].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
+    const statProdEl = document.getElementById('shop-stat-products');
+    if (statProdEl && this.products) {
+      statProdEl.textContent = this.products.length.toLocaleString('id-ID');
+    }
+
+    const sortMode = this.homeSort || 'top_sales';
+    const sorted = [...this.products].sort((a, b) => {
+      if (sortMode === 'price_asc') return (Number(a.price) || 0) - (Number(b.price) || 0);
+      if (sortMode === 'price_desc') return (Number(b.price) || 0) - (Number(a.price) || 0);
+      if (sortMode === 'latest') return String(b.id || '').localeCompare(String(a.id || ''));
+      if (sortMode === 'popular') {
+        const rd = (Number(b.rating) || 0) - (Number(a.rating) || 0);
+        if (rd !== 0) return rd;
+      }
+      return (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0);
+    });
     const visibleItems = sorted.slice(0, limit);
 
     gridEl.innerHTML = visibleItems.map((p, i) => {
@@ -1457,7 +1482,7 @@ const PasarinApp = {
         <div class="cd" onclick="PasarinApp.openProductDetail('${p.id}')">
           <!-- Top Badges Overlay -->
           <div class="cd-badges-top">
-            ${i < 4 ? `<span class="badge-top-rank">${rankLabel}</span>` : (p.isFlashSale ? '<span class="badge-hot">⚡ HOT</span>' : '')}
+            ${i < 4 && sortMode === 'top_sales' ? `<span class="badge-top-rank">${rankLabel}</span>` : (p.isFlashSale ? '<span class="badge-hot">⚡ HOT</span>' : '')}
             ${p.discountPercent ? `<span class="badge-discount">-${p.discountPercent}%</span>` : ''}
           </div>
 
@@ -1476,7 +1501,7 @@ const PasarinApp = {
           <!-- Content Body -->
           <div class="in">
             <h4 title="${p.name}">
-              <span class="shop-badge ${badgeClass}">${p.shopType || 'Mall'}</span>
+              <span class="shop-badge ${badgeClass}">${p.shopType || 'Star+'}</span>
               ${p.name}
             </h4>
 
@@ -1499,14 +1524,14 @@ const PasarinApp = {
               <div class="rating-sold">
                 <span class="star-rating">★ ${p.rating || 4.9}</span>
                 <span class="sold-dot">•</span>
-                <span class="sold-count">${this.formatSoldCount(p.soldCount || 50)}</span>
+                <span class="sold-count">${this.formatSoldCount(p.soldCount || 0)}</span>
               </div>
               <div class="location-tag">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                   <circle cx="12" cy="10" r="3"></circle>
                 </svg>
-                <span class="loc-text">${p.location || 'Indonesia'}</span>
+                <span class="loc-text">${p.location || 'Kota Bekasi'}</span>
               </div>
             </div>
           </div>

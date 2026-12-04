@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light only">
   <title>168 Part | Pusat Sparepart & Alat Servis HP Terlengkap</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=5.0">
+  <link rel="stylesheet" href="css/style.css?v=5.1">
   <link rel="stylesheet" href="css/gmaps-picker.css?v=3.0">
   <link rel="stylesheet" href="css/responsive-sensor.css?v=5.0">
   <link rel="stylesheet" href="css/animations.css?v=3.0">
@@ -276,6 +276,35 @@
         </div>
       </section>
 
+      <!-- 168 Part Official Store Bar (Shopee Shop Header Style) -->
+      <section class="shopee-shop-card" id="shopee-shop-card">
+        <div class="shop-card-left">
+          <div class="shop-avatar-wrap">
+            <div class="shop-avatar-circle">168</div>
+            <span class="shop-badge-starplus">Star+</span>
+          </div>
+          <div class="shop-info-col">
+            <h1 class="shop-title-name">168 Part</h1>
+            <div class="shop-status-row">
+              <span class="shop-online-dot"></span>
+              <span>Aktif 1 menit lalu</span>
+              <span class="shop-sep">•</span>
+              <span>Kota Bekasi</span>
+            </div>
+            <div class="shop-action-btns">
+              <button type="button" class="btn-shop-follow" id="btn-shop-follow" onclick="this.classList.toggle('following'); this.textContent = this.classList.contains('following') ? '✓ Mengikuti' : '+ Ikuti';">+ Ikuti</button>
+              <button type="button" class="btn-shop-chat" onclick="if(window.PasarinChatBot) window.PasarinChatBot.toggleChat();">💬 Chat Sekarang</button>
+            </div>
+          </div>
+        </div>
+        <div class="shop-card-stats">
+          <div class="shop-stat-item"><span class="stat-label">📦 Produk</span><strong class="stat-val" id="shop-stat-products">2.000</strong></div>
+          <div class="shop-stat-item"><span class="stat-label">⭐ Penilaian</span><strong class="stat-val">4.9 <span>(10RB+)</span></strong></div>
+          <div class="shop-stat-item"><span class="stat-label">💬 Performa Chat</span><strong class="stat-val">99% <span>(Hitungan Jam)</span></strong></div>
+          <div class="shop-stat-item"><span class="stat-label">🕒 Bergabung</span><strong class="stat-val">7 Tahun Lalu</strong></div>
+        </div>
+      </section>
+
       <!-- Quick Services Nav (10 Circular Icons) -->
       <nav class="qk" id="qk"></nav>
 
@@ -303,19 +332,26 @@
         <div class="row" id="fs"></div>
       </section>
 
-      <!-- Top Produk -->
-      <div class="tabs" id="produk">
-        <div data-i18n="section.recommended">Rekomendasi Produk Terbaik</div>
+      <!-- Produk Toko (Shopee Sort Tabs) -->
+      <div class="shopee-sort-bar" id="produk">
+        <span class="sort-bar-label">Urutkan</span>
+        <div class="sort-bar-tabs">
+          <button type="button" class="home-sort-tab active" data-sort="top_sales" onclick="PasarinApp.setHomeSort('top_sales', this)">Terlaris</button>
+          <button type="button" class="home-sort-tab" data-sort="popular" onclick="PasarinApp.setHomeSort('popular', this)">Populer</button>
+          <button type="button" class="home-sort-tab" data-sort="latest" onclick="PasarinApp.setHomeSort('latest', this)">Terbaru</button>
+          <button type="button" class="home-sort-tab" data-sort="price_asc" onclick="PasarinApp.setHomeSort('price_asc', this)">Harga: Termurah</button>
+          <button type="button" class="home-sort-tab" data-sort="price_desc" onclick="PasarinApp.setHomeSort('price_desc', this)">Harga: Termahal</button>
+        </div>
       </div>
       <div class="grid" id="grid"></div>
       <a class="more" href="#/search" data-i18n="section.explore_more">Jelajahi Lebih Banyak Produk &rsaquo;</a>
 
       <!-- SEO Content -->
       <section class="seo">
-        <h3 data-i18n="seo.title1">168 Parts Surabaya - Pusat Sparepart & Peralatan Servis HP Terlengkap</h3>
-        <p data-i18n="seo.desc1">168 Parts adalah toko grosir dan eceran sparepart handphone terlengkap di Surabaya. Menyediakan LCD touchscreen, baterai original, IC power & chipset, fleksibel, lem LCD, solder station, blower, hingga perlengkapan teknisi HP dengan kualitas terjamin dan harga terbaik tanpa potongan komisi marketplace.</p>
+        <h3 data-i18n="seo.title1">168 Part - Pusat Sparepart & Peralatan Servis HP Terlengkap</h3>
+        <p data-i18n="seo.desc1">168 Part adalah toko grosir dan eceran sparepart handphone terlengkap. Menyediakan LCD touchscreen, baterai original, IC power & chipset, fleksibel, lem LCD, solder station, blower, hingga perlengkapan teknisi HP dengan kualitas terjamin dan harga terbaik langsung dari toko resmi 168 Part.</p>
         <h3 data-i18n="seo.title2">Belanja Nyaman & Garansi Tes Teknisi</h3>
-        <p data-i18n="seo.desc2">Dapatkan kemudahan order langsung dengan stok ready Surabaya, garansi tes fungsi sebelum dipasang lem, serta pengiriman cepat ke seluruh Indonesia. Mendukung pembayaran transfer bank, e-wallet, dan COD.</p>
+        <p data-i18n="seo.desc2">Dapatkan kemudahan order langsung dengan stok ready Kota Bekasi, garansi tes fungsi sebelum dipasang lem, serta pengiriman cepat ke seluruh Indonesia. Mendukung pembayaran transfer bank, e-wallet, dan COD.</p>
       </section>
     </main>
 
@@ -356,7 +392,7 @@
             <a href="#">TikTok</a>
           </div>
         </div>
-        <div class="cp" data-i18n="footer.copyright">© 2026 168 Parts Surabaya. Seluruh Hak Cipta Dilindungi Undang-Undang.</div>
+        <div class="cp" data-i18n="footer.copyright">© 2026 168 Part. Seluruh Hak Cipta Dilindungi Undang-Undang.</div>
       </div>
     </footer>
   </div>
@@ -463,7 +499,7 @@
     <!-- Footer Search -->
     <footer class="ft2">
       <div class="w">
-        <div class="cp">© 2026 168 Parts Surabaya. Pusat Sparepart & Alat Servis HP Terlengkap.</div>
+        <div class="cp">© 2026 168 Part. Pusat Sparepart & Alat Servis HP Terlengkap.</div>
       </div>
     </footer>
   </div>
@@ -1225,7 +1261,7 @@
   <script src="js/auth.js?v=4.0"></script>
   <script src="js/cart.js?v=4.0"></script>
   <script src="js/consignment.js?v=4.0"></script>
-  <script src="js/app.js?v=5.0"></script>
+  <script src="js/app.js?v=5.1"></script>
   <script src="js/chatbot.js?v=3.0"></script>
   <script src="js/sensor.js?v=4.1"></script>
 </body>
