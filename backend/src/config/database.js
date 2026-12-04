@@ -181,11 +181,15 @@ class DatabaseManager {
       await this.init();
     }
     let mysqlSql = sql
+      .replace(/\bpublic\./gi, '')
+      .replace(/\bcurrent_database\(\)/gi, 'DATABASE()')
       .replace(/\bILIKE\b/gi, 'LIKE')
       .replace(/is_flash_sale\s*=\s*true/gi, 'is_flash_sale = 1')
       .replace(/is_flash_sale\s*=\s*false/gi, 'is_flash_sale = 0')
       .replace(/is_active\s*=\s*true/gi, 'is_active = 1')
-      .replace(/is_active\s*=\s*false/gi, 'is_active = 0');
+      .replace(/is_active\s*=\s*false/gi, 'is_active = 0')
+      .replace(/\bis_read\s*=\s*TRUE\b/gi, 'is_read = 1')
+      .replace(/\bis_read\s*=\s*FALSE\b/gi, 'is_read = 0');
 
     const [rows] = await this.mysqlPool.query(mysqlSql, params);
     const trimmed = sql.trim().toUpperCase();
