@@ -1982,14 +1982,15 @@ const PasarinApp = {
     const origPrice = product.originalPrice ? Number(product.originalPrice) : Math.round(basePrice * 1.25);
     const nameUpper = (product.name || '').toUpperCase();
 
-    // Spesifik LanRui I9: format persis seperti di screenshot Shopee
+    // Spesifik LanRui I9
     if (nameUpper.includes('LANRUI') && nameUpper.includes('I9')) {
       return [
         {
           name: 'LANRUI HITAM',
           price: 25000,
           originalPrice: 35000,
-          stock: 49,
+          stock: baseStock,
+          image: product.image || null,
           colorCode: '#18181b',
           swatchType: 'dark'
         },
@@ -1997,7 +1998,8 @@ const PasarinApp = {
           name: 'LANRUI TRANSPARANT',
           price: 31000,
           originalPrice: 42000,
-          stock: 49,
+          stock: baseStock,
+          image: product.image || null,
           colorCode: '#e2e8f0',
           swatchType: 'transparan'
         }
@@ -2157,9 +2159,10 @@ const PasarinApp = {
     }
 
     // Format jumlah terjual
-    const soldFormatted = product.soldCount
-      ? (product.soldCount >= 1000 ? (product.soldCount / 1000).toFixed(1).replace('.0', '') + 'RB+' : product.soldCount)
-      : '2RB+';
+    const soldNum = Number(product.soldCount) || 0;
+    const soldFormatted = soldNum > 0
+      ? (soldNum >= 1000 ? (soldNum / 1000).toFixed(1).replace('.0', '') + 'RB+' : `${soldNum}/bln`)
+      : '0';
 
     // Label Variasi (Warna, Model, Ukuran, dll)
     let variantLabel = 'Pilihan Varian';
@@ -2177,9 +2180,9 @@ const PasarinApp = {
         <!-- Close Button -->
         <button class="pasarin-modal-close" onclick="PasarinApp.closeProductDetail()" aria-label="Tutup Detail Produk">&times;</button>
 
-        <!-- Shopee Breadcrumb Bar -->
+        <!-- Breadcrumb Bar (168 Part) -->
         <div class="shopee-breadcrumb-bar">
-          <a href="#/" onclick="PasarinApp.closeProductDetail()">Shopee</a>
+          <a href="#/" onclick="PasarinApp.closeProductDetail()">168 Part</a>
           <span class="bc-sep">&gt;</span>
           <a href="#/search?category=${encodeURIComponent(product.category || 'Alat Servis & Blower')}" onclick="PasarinApp.closeProductDetail()">Handphone &amp; Aksesoris</a>
           <span class="bc-sep">&gt;</span>
@@ -2196,27 +2199,19 @@ const PasarinApp = {
               <img id="shopee-main-product-img" src="${hasPhoto ? product.image : 'images/product-placeholder.svg'}" alt="${product.name}" onerror="this.onerror=null; this.src='images/product-placeholder.svg';">
             </div>
 
-            <!-- Thumbnail Strip (Foto Utama & Varian) -->
+            <!-- Thumbnail Strip (Foto Utama & Varian Unik) -->
             <div class="shopee-thumbnail-strip">
               ${hasPhoto ? `
                 <button type="button" class="shopee-thumb-btn active" title="Foto Utama: ${product.name}" onclick="const img=document.getElementById('shopee-main-product-img'); if(img) img.src='${product.image}';" style="background:#f8fafc; border:1px solid #ee4d2d;">
                   <img src="${product.image}" alt="${product.name}" style="width:100%; height:100%; object-fit:cover;">
                 </button>
               ` : ''}
-              ${variants.map((v, idx) => `
+              ${variants.filter(v => v.image && v.image !== product.image).map((v) => `
                 <button type="button" class="shopee-thumb-btn" 
                   title="Lihat Varian: ${v.name}"
                   onclick="PasarinApp.selectVariantByName('${v.name.replace(/'/g, "\\'")}')"
                   style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:#f8fafc; border:1px solid #e2e8f0; position:relative;">
-                  ${v.image ? `
-                    <img src="${v.image}" alt="${v.name}" style="width:100%; height:100%; object-fit:cover;">
-                  ` : (v.swatchType === 'transparan' ? `
-                    <span class="chip-color-swatch swatch-transparan" style="width:24px; height:24px; border-radius:4px;"></span>
-                  ` : (v.colorCode ? `
-                    <span class="chip-color-swatch" style="width:24px; height:24px; border-radius:4px; background:${v.colorCode}; ${v.swatchType === 'white' ? 'border:1px solid #cbd5e1;' : ''}"></span>
-                  ` : `
-                    <span style="font-size:16px;">📦</span>
-                  `))}
+                  <img src="${v.image}" alt="${v.name}" style="width:100%; height:100%; object-fit:cover;">
                   <span class="thumb-variant-label" style="font-size:8.5px; max-width:60px;">${v.name}</span>
                 </button>
               `).join('')}
@@ -2291,17 +2286,17 @@ const PasarinApp = {
                   Dapatkan Voucher s/d Rp10.000 jika pesanan terlambat
                 </div>
                 <div style="font-size:12px; color:#0f172a; margin-top:4px;">
-                  Ongkos Kirim: <strong style="color:#059669;">Rp0 (Gratis Ongkir 168 Parts)</strong>
+                  Ongkos Kirim: <strong style="color:#059669;">Rp0 (Gratis Ongkir 168 Part)</strong>
                 </div>
               </div>
             </div>
 
-            <!-- Field: Jaminan Shopee (Persis Screenshot) -->
+            <!-- Field: Jaminan 168 Part -->
             <div class="shopee-row-field">
-              <div class="field-label-shopee">Jaminan Shopee</div>
+              <div class="field-label-shopee">Jaminan 168 Part</div>
               <div class="field-value-shopee" style="display:flex; align-items:center; gap:6px; color:#475569;">
                 <span style="color:#ee4d2d;">🛡️</span>
-                <span>Bebas Pengembalian / Garansi Resmi 168 Parts</span>
+                <span>Bebas Pengembalian / Garansi Resmi 168 Part</span>
                 <span style="color:#94a3b8; font-size:11px;">▾</span>
               </div>
             </div>
