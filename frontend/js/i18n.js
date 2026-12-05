@@ -120,7 +120,7 @@ const PasarinI18n = {
 
       // Promo Modal
       'modal_promo.badge': '🔥 PESTA DISKON SPESIAL',
-      'modal_promo.title': '🎉 Sambut Promo Terbaik 168 Parts!',
+      'modal_promo.title': '🎉 Sambut Promo Terbaik 168 Part!',
       'modal_promo.desc': 'Klaim voucher belanja pengguna baru, gratis ongkir se-Indonesia, dan cashback kilat sekarang sebelum kuota habis!',
       'modal_promo.input_placeholder': 'PUNYA KODE VOUCHER / PROMO? KETIK DI SINI...',
       'modal_promo.use_btn': 'Gunakan Voucher',
