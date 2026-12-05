@@ -409,24 +409,22 @@
       <aside class="side">
         <h3>☰ FILTER PENCARIAN</h3>
         
-        <h4>Kategori 168 Parts</h4>
-        <label onclick="PasarinApp.activeCategory='Semua'; PasarinApp.applySearchFilter()">Semua Kategori</label>
-        <label onclick="PasarinApp.activeCategory='LCD & Layar'; PasarinApp.applySearchFilter()">LCD & Layar</label>
-        <label onclick="PasarinApp.activeCategory='Baterai HP'; PasarinApp.applySearchFilter()">Baterai HP</label>
-        <label onclick="PasarinApp.activeCategory='IC & Chipset'; PasarinApp.applySearchFilter()">IC & Chipset</label>
-        <label onclick="PasarinApp.activeCategory='Alat Servis & Blower'; PasarinApp.applySearchFilter()">Alat Servis & Blower</label>
-        <label onclick="PasarinApp.activeCategory='Solder & Timah'; PasarinApp.applySearchFilter()">Solder & Timah</label>
-        <label onclick="PasarinApp.activeCategory='Lem & Perekat'; PasarinApp.applySearchFilter()">Lem & Perekat</label>
-        <label onclick="PasarinApp.activeCategory='Backdoor & Kaca'; PasarinApp.applySearchFilter()">Backdoor & Kaca</label>
-        <label onclick="PasarinApp.activeCategory='Alat Ukur & Tester'; PasarinApp.applySearchFilter()">Alat Ukur & Tester</label>
-        <label onclick="PasarinApp.activeCategory='Pinset & Pembuka'; PasarinApp.applySearchFilter()">Pinset & Pembuka</label>
-        <label onclick="PasarinApp.activeCategory='Sparepart Fleksibel'; PasarinApp.applySearchFilter()">Sparepart Fleksibel</label>
+        <h4>Kategori 168 Part</h4>
+        <label onclick="PasarinApp.selectSidebarCategory('Semua')">Semua Kategori</label>
+        <label onclick="PasarinApp.selectSidebarCategory('LCD & Layar')">LCD &amp; Layar</label>
+        <label onclick="PasarinApp.selectSidebarCategory('Baterai HP')">Baterai HP</label>
+        <label onclick="PasarinApp.selectSidebarCategory('IC & Chipset')">IC &amp; Chipset</label>
+        <label onclick="PasarinApp.selectSidebarCategory('Alat Servis & Blower')">Alat Servis &amp; Blower</label>
+        <label onclick="PasarinApp.selectSidebarCategory('Solder & Timah')">Solder &amp; Timah</label>
+        <label onclick="PasarinApp.selectSidebarCategory('Lem & Perekat')">Lem &amp; Perekat</label>
+        <label onclick="PasarinApp.selectSidebarCategory('Backdoor & Kaca')">Backdoor &amp; Kaca</label>
+        <label onclick="PasarinApp.selectSidebarCategory('Alat Ukur & Tester')">Alat Ukur &amp; Tester</label>
+        <label onclick="PasarinApp.selectSidebarCategory('Pinset & Pembuka')">Pinset &amp; Pembuka</label>
+        <label onclick="PasarinApp.selectSidebarCategory('Sparepart Fleksibel')">Sparepart Fleksibel</label>
 
         <h4>Lokasi Pengiriman</h4>
-        <label onclick="PasarinApp.selectedLocation='Jakarta'; PasarinApp.applySearchFilter()">DKI Jakarta</label>
-        <label onclick="PasarinApp.selectedLocation='Surabaya'; PasarinApp.applySearchFilter()">Surabaya</label>
-        <label onclick="PasarinApp.selectedLocation='Bandung'; PasarinApp.applySearchFilter()">Bandung</label>
-        <label onclick="PasarinApp.selectedLocation='Tangerang'; PasarinApp.applySearchFilter()">Tangerang</label>
+        <label onclick="PasarinApp.selectedLocation='Bekasi'; PasarinApp.applySearchFilter()">Kota Bekasi</label>
+        <label onclick="PasarinApp.selectedLocation=''; PasarinApp.applySearchFilter()">Semua Lokasi</label>
 
         <h4>Rentang Harga (Rp)</h4>
         <div class="pr">
@@ -1285,7 +1283,7 @@
   <script src="js/auth.js?v=4.0"></script>
   <script src="js/cart.js?v=4.0"></script>
   <script src="js/consignment.js?v=4.0"></script>
-  <script src="js/app.js?v=5.3"></script>
+  <script src="js/app.js?v=5.4"></script>
   <script src="js/chatbot.js?v=3.0"></script>
   <script src="js/sensor.js?v=4.1"></script>
 </body>

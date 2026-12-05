@@ -1341,16 +1341,16 @@ const PasarinApp = {
     if (!qkEl) return;
 
     const quickServices = [
-      { icon: "phone", label: "LCD & Layar", color: "#ee4d2d", bg: "#ffece6" },
-      { icon: "bolt", label: "Baterai HP", color: "#ff6633", bg: "#fff5f1" },
-      { icon: "cpu", label: "IC & Chipset", color: "#0284c7", bg: "#e0f2fe" },
-      { icon: "tool", label: "Alat Servis", color: "#ea580c", bg: "#fff7ed" },
-      { icon: "flame", label: "Solder Station", color: "#d97706", bg: "#fef3c7" },
-      { icon: "bottle", label: "Lem LCD I9", color: "#16a34a", bg: "#f0fdf4" },
-      { icon: "shield", label: "Backdoor Kaca", color: "#7c3aed", bg: "#f3e8ff" },
-      { icon: "gauge", label: "Tester & Multitester", color: "#0d9488", bg: "#f0fdfa" },
-      { icon: "scissors", label: "Pinset Presisi", color: "#059669", bg: "#ecfdf5" },
-      { icon: "tag", label: "Semua Promo", color: "#ee4d2d", bg: "#ffece6" }
+      { icon: "phone", label: "LCD & Layar", cat: "LCD & Layar", color: "#ee4d2d", bg: "#ffece6" },
+      { icon: "bolt", label: "Baterai HP", cat: "Baterai HP", color: "#ff6633", bg: "#fff5f1" },
+      { icon: "cpu", label: "IC & Chipset", cat: "IC & Chipset", color: "#0284c7", bg: "#e0f2fe" },
+      { icon: "tool", label: "Alat Servis", cat: "Alat Servis & Blower", color: "#ea580c", bg: "#fff7ed" },
+      { icon: "flame", label: "Solder Station", cat: "Solder & Timah", color: "#d97706", bg: "#fef3c7" },
+      { icon: "bottle", label: "Lem LCD I9", cat: "Lem & Perekat", color: "#16a34a", bg: "#f0fdf4" },
+      { icon: "shield", label: "Backdoor Kaca", cat: "Backdoor & Kaca", color: "#7c3aed", bg: "#f3e8ff" },
+      { icon: "gauge", label: "Tester & Multitester", cat: "Alat Ukur & Tester", color: "#0d9488", bg: "#f0fdfa" },
+      { icon: "scissors", label: "Pinset Presisi", cat: "Pinset & Pembuka", color: "#059669", bg: "#ecfdf5" },
+      { icon: "tag", label: "Semua Promo", cat: null, color: "#ee4d2d", bg: "#ffece6" }
     ];
 
     const lang = window.PasarinI18n ? window.PasarinI18n.currentLang : 'id';
@@ -1369,7 +1369,7 @@ const PasarinApp = {
 
     qkEl.innerHTML = quickServices.map(item => {
       const isPromo = item.label === 'Semua Promo';
-      const hrefAttr = isPromo ? 'javascript:void(0)' : `#/search?q=${encodeURIComponent(item.label)}`;
+      const hrefAttr = isPromo ? 'javascript:void(0)' : `#/search?category=${encodeURIComponent(item.cat || item.label)}`;
       const clickAttr = isPromo ? 'onclick="PasarinApp.openPromoModal()"' : '';
       const displayLabel = (labelMap[item.label] && labelMap[item.label][lang]) || item.label;
 
@@ -1804,6 +1804,9 @@ const PasarinApp = {
 
     this.searchQuery = q;
     this.activeCategory = cat || 'Semua';
+    this.selectedLocation = null;
+    this.selectedRating = null;
+    this.priceRange = { min: null, max: null };
 
     if (q && window.PasarinSearchHistory) {
       window.PasarinSearchHistory.recordSearch(q);
@@ -1818,6 +1821,16 @@ const PasarinApp = {
     this.applySearchFilter();
   },
 
+  selectSidebarCategory(cat) {
+    this.activeCategory = cat || 'Semua';
+    this.searchQuery = '';
+    const searchInput = document.querySelector('#form-home input');
+    if (searchInput) searchInput.value = '';
+    const querySpan = document.getElementById('search-query-text');
+    if (querySpan) querySpan.textContent = (cat && cat !== 'Semua') ? `Kategori '${cat}'` : 'Semua Produk';
+    this.applySearchFilter();
+  },
+
   applySearchFilter() {
     let list = [...this.products];
 
@@ -1827,11 +1840,11 @@ const PasarinApp = {
       if (kw === 'flash' || kw === 'flash sale') {
         list = list.filter(p => p.isFlashSale);
       } else {
-        list = list.filter(p => 
-          p.name.toLowerCase().includes(kw) ||
-          (p.category && p.category.toLowerCase().includes(kw)) ||
-          (p.description && p.description.toLowerCase().includes(kw))
-        );
+        const tokens = kw.split(/\s+/).filter(Boolean);
+        list = list.filter(p => {
+          const hay = `${p.name || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase();
+          return tokens.every(t => hay.includes(t));
+        });
       }
     }
 
@@ -2370,7 +2383,7 @@ const PasarinApp = {
           <h3 class="shopee-section-title">SPESIFIKASI PRODUK</h3>
           <div class="shopee-specs-grid">
             <div class="spec-key">Kategori</div>
-            <div class="spec-val">Shopee &gt; Handphone &amp; Aksesoris &gt; ${product.category || 'Sparepart & Alat Servis'}</div>
+            <div class="spec-val">168 Part &gt; Handphone &amp; Aksesoris &gt; ${product.category || 'Sparepart &amp; Alat Servis'}</div>
 
             <div class="spec-key">Merek / Seri</div>
             <div class="spec-val">${product.brand || (product.name.toUpperCase().includes('LANRUI') ? 'LanRui Official' : '168 Parts Certified')}</div>
