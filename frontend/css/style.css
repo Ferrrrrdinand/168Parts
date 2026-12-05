@@ -9440,17 +9440,87 @@ body.viewing-cart-checkout .shopee-chat-fab {
 }
 
 @media (max-width: 768px) {
+  .hd .sr {
+    gap: 8px !important;
+    padding: 8px 10px !important;
+  }
+  .hd .logo {
+    gap: 6px !important;
+  }
+  .hd .logo span {
+    font-size: 15px !important;
+  }
+  .hd .sb input {
+    padding: 6px 10px !important;
+    font-size: 12.5px !important;
+  }
+  .btn-search-shopee {
+    width: 44px !important;
+    min-width: 44px !important;
+  }
+
   #view-home .grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
   }
   .shopee-shop-card {
     padding: 12px;
+    gap: 12px;
+    margin-top: 8px;
+    margin-bottom: 10px;
+  }
+  .shop-card-left {
+    padding: 12px;
+    gap: 12px;
+  }
+  .shop-avatar-circle {
+    width: 54px;
+    height: 54px;
+    font-size: 18px;
+  }
+  .shop-title-name {
+    font-size: 16px;
   }
   .shop-card-stats {
     grid-template-columns: 1fr 1fr;
-    gap: 8px 12px;
+    gap: 8px;
   }
+  .shop-stat-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: 11.5px;
+    background: #f8fafc;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #f1f5f9;
+  }
+
+  .fs-header {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 12px !important;
+  }
+  .fs-title-wrap {
+    flex-wrap: wrap !important;
+    gap: 6px 8px !important;
+    max-width: 100% !important;
+  }
+  .fs-cycle-tag {
+    font-size: 10px !important;
+    padding: 2px 8px !important;
+  }
+
+  .pasarin-docked-bar {
+    bottom: 66px !important;
+    right: 10px !important;
+  }
+  .dock-btn-chat {
+    height: 32px !important;
+    padding: 0 11px !important;
+    font-size: 11.5px !important;
+  }
+
   .shopee-sort-bar {
     padding: 10px 12px;
     overflow-x: auto;
