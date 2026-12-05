@@ -1640,12 +1640,13 @@ const PasarinApp = {
       if (cartHeaderTitle) cartHeaderTitle.style.display = 'none';
       if (cartIconBtn) cartIconBtn.style.display = 'flex';
       if (searchSuggestions) searchSuggestions.style.display = 'flex';
-      document.title = 'Jual Barang & Titip Jual QC | 168 Parts Surabaya';
+      document.title = 'Jual Barang & Titip Jual QC | 168 Part';
 
       if (window.PasarinConsignment) {
         window.PasarinConsignment.renderSellPage();
       }
     } else if (isOrderReturn) {
+      if (sellView) sellView.classList.remove('active');
       if (homeView) homeView.classList.remove('active');
       if (searchView) searchView.classList.remove('active');
       if (cartView) cartView.classList.remove('active');
@@ -1695,6 +1696,7 @@ const PasarinApp = {
         this.renderUserProfileView();
       }
     } else if (isCart) {
+      if (sellView) sellView.classList.remove('active');
       if (returnView) returnView.classList.remove('active');
       if (homeView) homeView.classList.remove('active');
       if (searchView) searchView.classList.remove('active');
@@ -1712,6 +1714,7 @@ const PasarinApp = {
       document.title = 'Keranjang Belanja | 168 Parts';
       if (window.PasarinCart) window.PasarinCart.renderCartPage();
     } else if (isCheckout) {
+      if (sellView) sellView.classList.remove('active');
       if (returnView) returnView.classList.remove('active');
       if (homeView) homeView.classList.remove('active');
       if (searchView) searchView.classList.remove('active');
@@ -1729,6 +1732,7 @@ const PasarinApp = {
       document.title = 'Checkout | 168 Parts';
       if (window.PasarinCart) window.PasarinCart.renderCheckoutPage();
     } else if (isSearch) {
+      if (sellView) sellView.classList.remove('active');
       if (returnView) returnView.classList.remove('active');
       if (homeView) homeView.classList.remove('active');
       if (cartView) cartView.classList.remove('active');
