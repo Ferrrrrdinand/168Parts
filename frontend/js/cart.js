@@ -1,5 +1,5 @@
 /* =========================================================
-   168 Parts Surabaya - Cart & Checkout Manager
+   168 Part - Cart & Checkout Manager
    ========================================================= */
 
 const PasarinCart = {
@@ -1537,7 +1537,7 @@ const PasarinCart = {
         <div class="success-checkmark-circle">✓</div>
         <h3 style="margin-bottom: 6px; font-size: 19px; font-weight: 800; color: #0f172a;">Pesanan Berhasil Dibuat!</h3>
         <p style="color: #64748b; font-size: 13px; margin-bottom: 16px; line-height: 1.5;">
-          Terima kasih telah berbelanja di 168 Parts Surabaya. Pesanan Anda telah terverifikasi dan langsung diproses penjual.
+          Terima kasih telah berbelanja di 168 Part. Pesanan Anda telah terverifikasi dan langsung diproses penjual.
         </p>
 
         <!-- Reward Poin Checkout Card (1 Poin tiap Rp1.000) -->

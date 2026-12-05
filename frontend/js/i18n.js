@@ -1,5 +1,5 @@
 /* =========================================================
-   168 Parts Surabaya - Internationalization & Translation (i18n)
+   168 Part - Internationalization & Translation (i18n)
    Bilingual System: Bahasa Indonesia (ID) & English (EN)
    Translates all text, banners, images, alt/titles, and modals
    ========================================================= */
@@ -30,7 +30,7 @@ const PasarinI18n = {
 
       // Hero Banners
       'banner.left_action': 'Daftar & Klaim 50RB ↗',
-      'banner.left_badge': '✨ 168 PARTS SURABAYA',
+      'banner.left_badge': '✨ 168 PART OFFICIAL',
       'banner.left_title': 'Pusat Sparepart & Alat Servis HP Terlengkap',
       'banner.pill_lcd': '🏷️ LCD & Baterai Bergaransi',
       'banner.pill_promo': '⚡ Promo Pengguna Baru: Diskon 50RB',
@@ -182,7 +182,7 @@ const PasarinI18n = {
       'cart.checkout': 'Checkout Pesanan',
 
       // SEO & Footer
-      'seo.title1': '168 Parts Surabaya - Pusat Sparepart & Peralatan Servis HP Terlengkap',
+      'seo.title1': '168 Part - Pusat Sparepart & Peralatan Servis HP Terlengkap',
       'seo.desc1': '168 Parts adalah toko grosir dan eceran sparepart handphone terlengkap di Surabaya. Menyediakan LCD touchscreen, baterai original, IC power & chipset, fleksibel, lem LCD, solder station, blower, hingga perlengkapan teknisi HP dengan kualitas terjamin dan harga terbaik tanpa potongan komisi marketplace.',
       'seo.title2': 'Belanja Nyaman & Garansi Tes Teknisi',
       'seo.desc2': 'Dapatkan kemudahan order langsung dengan stok ready Surabaya, garansi tes fungsi sebelum dipasang lem, serta pengiriman cepat ke seluruh Indonesia. Mendukung pembayaran transfer bank, e-wallet, dan COD.',
@@ -249,7 +249,7 @@ const PasarinI18n = {
 
       // Hero Banners
       'banner.left_action': 'Register & Claim 50K ↗',
-      'banner.left_badge': '✨ 168 PARTS SURABAYA',
+      'banner.left_badge': '✨ 168 PART OFFICIAL',
       'banner.left_title': 'Complete Phone Spare Parts & Repair Equipment Center',
       'banner.pill_lcd': '🏷️ Warranty LCD & Batteries',
       'banner.pill_promo': '⚡ New User Promo: 50K Off',
@@ -401,7 +401,7 @@ const PasarinI18n = {
       'cart.checkout': 'Proceed to Checkout',
 
       // SEO & Footer
-      'seo.title1': '168 Parts Surabaya - Complete Phone Spare Parts & Repair Equipment Center',
+      'seo.title1': '168 Part - Complete Phone Spare Parts & Repair Equipment Center',
       'seo.desc1': '168 Parts is Surabaya’s premier wholesale and retail store for mobile phone spare parts. We supply touchscreens, original batteries, power ICs & chipsets, flex cables, UV glues, solder stations, heat guns, and professional technician tools with guaranteed quality at direct prices without marketplace fees.',
       'seo.title2': 'Comfortable Shopping & Technician Testing Warranty',
       'seo.desc2': 'Enjoy hassle-free ordering with ready stock in Surabaya, pre-installation function testing warranty, and express shipping across Indonesia. We accept bank transfer, e-wallets, and cash on delivery.',
@@ -451,7 +451,7 @@ const PasarinI18n = {
   heroSlidesData: {
     id: [
       {
-        badge: '✨ 168 PARTS SURABAYA',
+        badge: '✨ 168 PART OFFICIAL',
         title: 'Pusat Sparepart & Alat Servis HP Terlengkap',
         pills: [
           '🏷️ LCD & Baterai Bergaransi',
@@ -513,7 +513,7 @@ const PasarinI18n = {
     ],
     en: [
       {
-        badge: '✨ 168 PARTS SURABAYA',
+        badge: '✨ 168 PART OFFICIAL',
         title: 'Complete Phone Spare Parts & Repair Equipment Center',
         pills: [
           '🏷️ Warranty LCD & Batteries',
