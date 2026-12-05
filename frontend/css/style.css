@@ -8027,12 +8027,21 @@ button:disabled {
   color: #ffffff !important;
 }
 
-.lang-option-item:hover {
+.hd .top .lang-dropdown-menu,
+.hd .top .lang-dropdown-menu .lang-option-item,
+.hd .top .lang-dropdown-menu .lang-option-item span {
+  color: #1e293b !important;
+  margin-right: 0 !important;
+}
+
+.lang-option-item:hover,
+.hd .top .lang-dropdown-menu .lang-option-item:hover span {
   background: #f1f5f9 !important;
   color: #ee4d2d !important;
 }
 
-.lang-option-item.active {
+.lang-option-item.active,
+.hd .top .lang-dropdown-menu .lang-option-item.active span {
   background: #fff5f1 !important;
   color: #ee4d2d !important;
   font-weight: 800 !important;
