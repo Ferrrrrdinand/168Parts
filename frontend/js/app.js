@@ -2093,6 +2093,7 @@ const PasarinApp = {
         price: basePrice,
         originalPrice: origPrice,
         stock: Math.max(15, Math.floor(baseStock / foundColors.length)),
+        image: product.image || null,
         colorCode: c.colorCode,
         swatchType: c.swatchType
       }));
@@ -2112,6 +2113,7 @@ const PasarinApp = {
         price: Number(variants[0].price) || basePrice,
         originalPrice: variants[0].originalPrice || origPrice,
         stock: Number(variants[0].stock) || baseStock,
+        image: variants[0].image || product.image || null,
         colorCode,
         swatchType
       }];
@@ -2122,6 +2124,7 @@ const PasarinApp = {
       price: basePrice,
       originalPrice: origPrice,
       stock: baseStock,
+      image: product.image || null,
       colorCode: '#0284c7'
     }];
   },
@@ -2319,23 +2322,20 @@ const PasarinApp = {
               <div class="field-label-shopee">${variantLabel}</div>
               <div class="field-value-shopee variant-chips-grid" id="shopee-variants-list">
                 ${variants.map((v, idx) => {
-                  let swatchEl = '';
-                  if (v.image) {
-                    swatchEl = `<img src="${v.image}" class="chip-thumb-mini" alt="${v.name}">`;
-                  } else if (v.swatchType === 'transparan') {
-                    swatchEl = `<span class="chip-color-swatch swatch-transparan" title="Transparan"></span>`;
-                  } else if (v.colorCode) {
-                    swatchEl = `<span class="chip-color-swatch" style="background:${v.colorCode}; ${v.swatchType === 'white' ? 'border:1px solid #94a3b8;' : ''}" title="${v.name}"></span>`;
-                  }
+                  const vImg = v.image || product.image || 'images/product-placeholder.svg';
+                  const fallbackImg = product.image || 'images/product-placeholder.svg';
+                  const safeNameAttr = String(v.name || 'STANDAR').replace(/"/g, '&quot;');
+                  const swatchEl = `<img src="${vImg}" class="chip-thumb-mini" alt="${safeNameAttr}" onerror="this.onerror=null; this.src='${fallbackImg}';">`;
 
                   return `
                     <button type="button" 
                       class="shopee-variant-chip ${(!hasPriceRange && idx === 0) ? 'active' : ''}" 
                       data-variant-idx="${idx}"
-                      data-name="${v.name}" 
+                      data-name="${safeNameAttr}" 
                       data-price="${v.price || product.price}" 
                       data-original-price="${v.originalPrice || ''}"
                       data-stock="${v.stock || 49}"
+                      data-image="${String(vImg).replace(/"/g, '&quot;')}"
                       onclick="PasarinApp.selectProductVariant(this)">
                       ${swatchEl}
                       <span>${v.name}</span>
@@ -2470,8 +2470,19 @@ const PasarinApp = {
     const price = Number(chipEl.getAttribute('data-price')) || this._activeDetailProduct.price;
     const origPrice = Number(chipEl.getAttribute('data-original-price')) || 0;
     const stock = Number(chipEl.getAttribute('data-stock')) || 49;
+    const vImage = chipEl.getAttribute('data-image');
 
-    this._activeDetailVariant = { name, price, originalPrice: origPrice, stock };
+    this._activeDetailVariant = { name, price, originalPrice: origPrice, stock, image: vImage };
+
+    // Update foto utama produk jika varian memiliki foto
+    const mainImgEl = document.getElementById('shopee-main-product-img');
+    if (mainImgEl && vImage) {
+      mainImgEl.onerror = () => {
+        mainImgEl.onerror = null;
+        mainImgEl.src = this._activeDetailProduct.image || 'images/product-placeholder.svg';
+      };
+      mainImgEl.src = vImage;
+    }
 
     // Update harga yang tampil seketika
     const currentPriceEl = document.getElementById('detail-current-price');
