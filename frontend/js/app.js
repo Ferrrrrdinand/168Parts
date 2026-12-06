@@ -1995,30 +1995,7 @@ const PasarinApp = {
     const origPrice = product.originalPrice ? Number(product.originalPrice) : Math.round(basePrice * 1.25);
     const nameUpper = (product.name || '').toUpperCase();
 
-    // Spesifik LanRui I9
-    if (nameUpper.includes('LANRUI') && nameUpper.includes('I9')) {
-      return [
-        {
-          name: 'LANRUI HITAM',
-          price: 25000,
-          originalPrice: 35000,
-          stock: baseStock,
-          image: product.image || null,
-          colorCode: '#18181b',
-          swatchType: 'dark'
-        },
-        {
-          name: 'LANRUI TRANSPARANT',
-          price: 31000,
-          originalPrice: 42000,
-          stock: baseStock,
-          image: product.image || null,
-          colorCode: '#e2e8f0',
-          swatchType: 'transparan'
-        }
-      ];
-    }
-
+    // Gunakan varian asli dari database terlebih dahulu jika tersedia
     if (Array.isArray(variants) && variants.length > 1) {
       return variants.map(v => {
         const vName = String(v.name || 'STANDAR').trim();
@@ -2056,6 +2033,30 @@ const PasarinApp = {
           swatchType
         };
       });
+    }
+
+    // Fallback LanRui I9 jika DB belum punya variants
+    if (nameUpper.includes('LANRUI') && nameUpper.includes('I9')) {
+      return [
+        {
+          name: 'LANRUI HITAM',
+          price: 25000,
+          originalPrice: 35000,
+          stock: baseStock,
+          image: product.image || null,
+          colorCode: '#18181b',
+          swatchType: 'dark'
+        },
+        {
+          name: 'LANRUI TRANSPARANT',
+          price: 25000,
+          originalPrice: 35000,
+          stock: baseStock,
+          image: product.image || null,
+          colorCode: '#e2e8f0',
+          swatchType: 'transparan'
+        }
+      ];
     }
 
     // Deteksi jika judul produk mengindikasikan varian warna
