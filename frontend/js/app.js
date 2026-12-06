@@ -2271,7 +2271,7 @@ const PasarinApp = {
               </div>
               <span class="meta-stat-sep">|</span>
               <div class="meta-stat-item">
-                <strong style="border-bottom:1px solid #222; padding-bottom:1px;">${product.reviewCount || 672}</strong> Penilaian
+                <strong style="border-bottom:1px solid #222; padding-bottom:1px;">${product.reviewCount || (soldNum > 0 ? Math.max(1, Math.round(soldNum * 0.7)) : 0)}</strong> Penilaian
               </div>
               <span class="meta-stat-sep">|</span>
               <div class="meta-stat-item">
@@ -2386,7 +2386,7 @@ const PasarinApp = {
             <div class="spec-val">168 Part &gt; Handphone &amp; Aksesoris &gt; ${product.category || 'Sparepart &amp; Alat Servis'}</div>
 
             <div class="spec-key">Merek / Seri</div>
-            <div class="spec-val">${product.brand || (product.name.toUpperCase().includes('LANRUI') ? 'LanRui Official' : '168 Parts Certified')}</div>
+            <div class="spec-val">${product.brand || (product.name.toUpperCase().includes('LANRUI') ? 'LanRui Official' : '168 Part Original')}</div>
 
             <div class="spec-key">Kondisi</div>
             <div class="spec-val">Baru (100% Brand New Grade Original)</div>
