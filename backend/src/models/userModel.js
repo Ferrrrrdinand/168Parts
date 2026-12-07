@@ -357,13 +357,14 @@ class UserModel {
 
       // 1. Akun Admin Resmi 168 Parts (untuk serah terima client)
       const adminEmail = (process.env.ADMIN_DEFAULT_EMAIL || 'admin@168parts.com').trim().toLowerCase();
-      const adminPass = process.env.ADMIN_DEFAULT_PASSWORD || 'Admin168Parts!2026';
+      const adminPass = process.env.ADMIN_DEFAULT_PASSWORD || '168parts';
       const admin168 = await this.findByEmail(adminEmail);
       if (!admin168) {
         const { salt, hash } = this.hashPassword(adminPass);
         await this.create({
           id: 'user-admin-168',
           name: 'Admin 168 Parts',
+          username: 'admin168',
           email: adminEmail,
           phone: '081122334455',
           address: 'Surabaya, Jawa Timur',
