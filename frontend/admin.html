@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light only">
   <title>Admin Dashboard & Seller Centre | 168 Parts Surabaya</title>
-  <link rel="stylesheet" href="css/admin.css?v=3.0">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231d3f0d'><rect width='24' height='24' rx='6'/><text x='12' y='16' font-size='12' font-weight='900' fill='white' text-anchor='middle'>P</text></svg>">
+  <link rel="stylesheet" href="css/admin.css?v=3.1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ee4d2d'><rect width='24' height='24' rx='6'/><text x='12' y='16' font-size='10' font-weight='900' fill='white' text-anchor='middle'>168</text></svg>">
 </head>
 <body>
 
@@ -15,45 +15,46 @@
        ========================================================= -->
   <div class="admin-auth-gate" id="admin-auth-gate">
     <div class="admin-gate-card">
-      <div class="admin-gate-icon-wrap">🛡️</div>
-      <h2 class="admin-gate-title">Login Seller Centre & Admin</h2>
-      <p class="admin-gate-sub">Portal Manajemen Toko & Katalog Produk 168 Parts Surabaya</p>
-
-      <div class="admin-gate-notice">
-        <span>✨</span>
-        <div>
-          <b>Akses Penuh Edit:</b> Anda dapat mengelola produk, mengubah stok & harga, membuat voucher promo, dan memproses pesanan langsung dari portal ini.
-        </div>
+      <div class="admin-gate-brand-pill">
+        <span class="pill-168">168</span>
+        <span>168 PART • SELLER CENTRE</span>
       </div>
+      <div class="admin-gate-icon-wrap">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ee4d2d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <h2 class="admin-gate-title">Portal Admin &amp; Seller Centre</h2>
+      <p class="admin-gate-sub">Masuk dengan akun administrator resmi untuk mengelola katalog produk, stok, promo, dan pesanan 168 Parts.</p>
 
       <div class="admin-gate-alert" id="admin-gate-alert"></div>
 
       <form class="admin-gate-form" id="form-admin-login" onsubmit="AdminApp.handleGateLogin(event)">
         <div class="form-group">
-          <label class="form-label" for="gate-admin-email">Email Akun Admin</label>
-          <input type="email" id="gate-admin-email" class="form-input" placeholder="admin@168parts.com atau admin@pasarin.com" required autocomplete="username">
+          <label class="form-label" for="gate-admin-email">Email Administrator</label>
+          <input type="email" id="gate-admin-email" class="form-input" placeholder="contoh: admin@168parts.com" required autocomplete="username">
         </div>
 
         <div class="form-group">
           <label class="form-label" for="gate-admin-password">Kata Sandi</label>
           <div style="position:relative;">
-            <input type="password" id="gate-admin-password" class="form-input" placeholder="Masukkan password admin..." required autocomplete="current-password">
-            <button type="button" onclick="AdminApp.toggleGatePassword()" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#64748b; font-size:11.5px; font-weight:700; cursor:pointer;">
+            <input type="password" id="gate-admin-password" class="form-input" placeholder="Masukkan kata sandi admin" required autocomplete="current-password" style="padding-right:74px;">
+            <button type="button" id="btn-gate-pwd-toggle" onclick="AdminApp.toggleGatePassword()" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:4px 9px; color:#475569; font-size:11.5px; font-weight:700; cursor:pointer;">
               Lihat
             </button>
           </div>
         </div>
 
         <button type="submit" class="admin-gate-submit" id="btn-gate-submit">
-          🔐 Masuk ke Dashboard
-        </button>
-
-        <button type="button" class="admin-gate-quickfill" onclick="AdminApp.fillAdminCredentials()">
-          ⚡ Isi Kredensial Admin Otomatis (admin@168parts.com)
+          Masuk ke Dashboard Admin
         </button>
       </form>
 
-      <a href="index.html#/" class="admin-gate-back">← Kembali ke Halaman Utama Toko</a>
+      <div class="admin-gate-footer-row">
+        <a href="index.html#/" class="admin-gate-back">&larr; Kembali ke Halaman Toko</a>
+        <span class="admin-gate-fernova">
+          System by Fernova
+          <img src="images/fernova-logo.png" alt="Fernova" style="height:13px; width:auto;">
+        </span>
+      </div>
     </div>
   </div>
 

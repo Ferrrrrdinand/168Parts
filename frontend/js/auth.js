@@ -328,7 +328,7 @@ const PasarinAuth = {
         <div class="pasarin-modal-card member-gate-card">
           <div class="member-gate-header">
             <div class="member-gate-badge">
-              <span class="badge-icon">👑</span>
+              <span class="badge-icon">168</span>
               <span class="badge-text">MEMBER RESMI 168 PARTS</span>
             </div>
             <button type="button" class="member-gate-close" onclick="window.PasarinAuth.closeAuthModal()" title="Tutup">&times;</button>
@@ -336,10 +336,12 @@ const PasarinAuth = {
 
           <div class="member-gate-body">
             <div class="member-gate-banner">
-              <div class="gate-banner-icon">🔒</div>
+              <div class="gate-banner-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ee4d2d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
               <div class="gate-banner-info">
                 <h3 id="member-gate-title">Masuk atau Daftar Member Terlebih Dahulu</h3>
-                <p id="member-gate-subtitle">Untuk menambahkan produk ke keranjang belanja atau melakukan checkout pesanan, Anda wajib masuk sebagai Member Resmi 168 Parts.</p>
+                <p id="member-gate-subtitle">Untuk menambahkan produk ke keranjang belanja atau melakukan checkout pesanan, silakan masuk atau daftar sebagai Member 168 Parts.</p>
               </div>
             </div>
 
@@ -372,7 +374,7 @@ const PasarinAuth = {
                 <label class="gate-label" for="gate-login-email">Email atau Nomor Handphone</label>
                 <div class="gate-input-wrap">
                   <span class="gate-input-icon">✉️</span>
-                  <input type="text" id="gate-login-email" class="gate-input" placeholder="contoh: budi@gmail.com" required autocomplete="username">
+                  <input type="text" id="gate-login-email" class="gate-input" placeholder="contoh: nama@email.com" required autocomplete="username">
                 </div>
               </div>
               <div class="gate-form-group">
@@ -380,20 +382,14 @@ const PasarinAuth = {
                 <div class="gate-input-wrap">
                   <span class="gate-input-icon">🔑</span>
                   <input type="password" id="gate-login-password" class="gate-input" placeholder="Masukkan password Anda" required autocomplete="current-password">
-                  <button type="button" class="gate-pwd-toggle" onclick="window.PasarinAuth.togglePasswordVisibility('gate-login-password')" title="Lihat password">👁️</button>
+                  <button type="button" class="gate-pwd-toggle" onclick="window.PasarinAuth.togglePasswordVisibility('gate-login-password', this)" title="Lihat password">Lihat</button>
                 </div>
               </div>
 
               <button type="submit" class="gate-btn-submit" id="gate-btn-login-submit">
-                <span>Masuk Sebagai Member</span>
+                <span>Masuk ke Akun</span>
                 <span class="gate-btn-arrow">&rsaquo;</span>
               </button>
-
-              <div class="gate-quick-demo">
-                <button type="button" class="gate-btn-demo" onclick="window.PasarinAuth.loginDemoMember()">
-                  <span>⚡ Masuk Cepat Akun Demo (Budi Santoso)</span>
-                </button>
-              </div>
             </form>
 
             <!-- Form Register -->
@@ -402,7 +398,7 @@ const PasarinAuth = {
                 <label class="gate-label" for="gate-reg-name">Nama Lengkap / Nama Konter Servis</label>
                 <div class="gate-input-wrap">
                   <span class="gate-input-icon">👤</span>
-                  <input type="text" id="gate-reg-name" class="gate-input" placeholder="contoh: Budi Santoso / Budi Servis" required autocomplete="name">
+                  <input type="text" id="gate-reg-name" class="gate-input" placeholder="contoh: Ahmad / Konter Servis Jaya" required autocomplete="name">
                 </div>
               </div>
               <div class="gate-form-group">
@@ -416,7 +412,7 @@ const PasarinAuth = {
                 <label class="gate-label" for="gate-reg-email">Alamat Email</label>
                 <div class="gate-input-wrap">
                   <span class="gate-input-icon">✉️</span>
-                  <input type="email" id="gate-reg-email" class="gate-input" placeholder="contoh: budi@gmail.com" required autocomplete="email">
+                  <input type="email" id="gate-reg-email" class="gate-input" placeholder="contoh: nama@email.com" required autocomplete="email">
                 </div>
               </div>
               <div class="gate-form-group">
@@ -424,7 +420,7 @@ const PasarinAuth = {
                 <div class="gate-input-wrap">
                   <span class="gate-input-icon">🔒</span>
                   <input type="password" id="gate-reg-password" class="gate-input" placeholder="Minimal 8 karakter kombinasi huruf & angka" required autocomplete="new-password">
-                  <button type="button" class="gate-pwd-toggle" onclick="window.PasarinAuth.togglePasswordVisibility('gate-reg-password')" title="Lihat password">👁️</button>
+                  <button type="button" class="gate-pwd-toggle" onclick="window.PasarinAuth.togglePasswordVisibility('gate-reg-password', this)" title="Lihat password">Lihat</button>
                 </div>
               </div>
 
@@ -435,7 +431,7 @@ const PasarinAuth = {
             </form>
 
             <div class="member-gate-footer">
-              <a href="login.html" target="_blank" class="gate-full-link">Buka Halaman Masuk Lengkap di Tab Baru &nearr;</a>
+              <a href="login.html" class="gate-full-link">Buka Halaman Masuk Lengkap &rarr;</a>
             </div>
           </div>
         </div>
@@ -500,10 +496,12 @@ const PasarinAuth = {
     this.showGateAlert(null);
   },
 
-  togglePasswordVisibility(inputId) {
+  togglePasswordVisibility(inputId, btn) {
     const input = document.getElementById(inputId);
     if (!input) return;
-    input.type = input.type === 'password' ? 'text' : 'password';
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    if (btn) btn.textContent = show ? 'Sembunyi' : 'Lihat';
   },
 
   showGateAlert(msg, type = 'error') {
@@ -541,10 +539,6 @@ const PasarinAuth = {
       if (res && res.success) {
         this.onAuthSuccess(res.user, res.message || `Selamat datang kembali, ${res.user.name}!`);
       } else {
-        // Cek jika akun cocok dengan demo
-        if (email.toLowerCase() === 'demo@pasarin.com' && password === 'demo123') {
-          return this.loginDemoMember();
-        }
         this.showGateAlert(res?.message || 'Email atau password salah. Silakan periksa kembali.', 'error');
       }
     } catch (err) {
@@ -552,7 +546,7 @@ const PasarinAuth = {
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = '<span>Masuk Sebagai Member</span><span class="gate-btn-arrow">&rsaquo;</span>';
+        btn.innerHTML = '<span>Masuk ke Akun</span><span class="gate-btn-arrow">&rsaquo;</span>';
       }
     }
   },
@@ -585,17 +579,7 @@ const PasarinAuth = {
       if (res && res.success) {
         this.onAuthSuccess(res.user, `Selamat, ${res.user.name}! Anda resmi terdaftar sebagai Member.`);
       } else {
-        // Fallback registrasi offline jika server backend sedang tidur/offline
-        const offlineUser = {
-          id: 'user-' + Date.now(),
-          name: name,
-          email: email.toLowerCase(),
-          phone: phone || '',
-          address: 'Kota Surabaya, Jawa Timur',
-          role: 'buyer',
-          points: 100
-        };
-        this.onAuthSuccess(offlineUser, `Selamat, ${offlineUser.name}! Pendaftaran Member Berhasil.`);
+        this.showGateAlert(res?.message || 'Pendaftaran gagal. Silakan periksa data Anda dan coba lagi.', 'error');
       }
     } catch (err) {
       this.showGateAlert('Terjadi kendala saat pendaftaran. Silakan coba kembali.', 'error');
@@ -607,36 +591,9 @@ const PasarinAuth = {
     }
   },
 
-  async loginDemoMember() {
-    this.showGateAlert('Menghubungkan akun member demo...', 'success');
-    const demoUser = {
-      id: 'user-demo-1',
-      name: 'Budi Santoso (Teknisi)',
-      email: 'demo@pasarin.com',
-      phone: '0812-3456-7890',
-      address: 'Jl. Pemuda No. 168, Genteng, Kota Surabaya, Jawa Timur 60271',
-      role: 'buyer',
-      points: 500
-    };
-
-    try {
-      const res = await this.login('demo@pasarin.com', 'demo123');
-      if (res && res.success) {
-        this.onAuthSuccess(res.user, 'Berhasil masuk dengan Akun Member Demo!');
-        return;
-      }
-    } catch (e) {}
-
-    // Fallback instant demo login
-    this.onAuthSuccess(demoUser, 'Berhasil masuk dengan Akun Member Demo (Budi Santoso)!');
-  },
-
   onAuthSuccess(user, message) {
     this.currentUser = user;
     localStorage.setItem('pasarin_user', JSON.stringify(user));
-    if (!PasarinAPI.getToken()) {
-      PasarinAPI.setToken('member-token-' + (user.id || Date.now()));
-    }
     this.renderNavbarUser();
     this.closeAuthModal();
 

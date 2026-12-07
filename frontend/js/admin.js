@@ -172,22 +172,18 @@ const AdminApp = {
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = '🔐 Masuk ke Dashboard';
+        submitBtn.textContent = 'Masuk ke Dashboard Admin';
       }
     }
   },
 
-  fillAdminCredentials() {
-    const emailInput = document.getElementById('gate-admin-email');
-    const passInput = document.getElementById('gate-admin-password');
-    if (emailInput) emailInput.value = 'admin@168parts.com';
-    if (passInput) passInput.value = 'admin123';
-  },
-
   toggleGatePassword() {
     const passInput = document.getElementById('gate-admin-password');
+    const toggleBtn = document.getElementById('btn-gate-pwd-toggle');
     if (passInput) {
-      passInput.type = passInput.type === 'password' ? 'text' : 'password';
+      const show = passInput.type === 'password';
+      passInput.type = show ? 'text' : 'password';
+      if (toggleBtn) toggleBtn.textContent = show ? 'Sembunyi' : 'Lihat';
     }
   },
 

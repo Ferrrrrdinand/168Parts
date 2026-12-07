@@ -8281,12 +8281,14 @@ button:disabled {
 .gate-pwd-toggle {
   position: absolute !important;
   right: 10px !important;
-  background: none !important;
-  border: none !important;
-  font-size: 14px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
   cursor: pointer !important;
-  color: #64748b !important;
-  padding: 4px !important;
+  color: #475569 !important;
+  padding: 4px 8px !important;
 }
 
 .gate-btn-submit {
@@ -8311,29 +8313,6 @@ button:disabled {
 .gate-btn-submit:hover {
   background: #d73211 !important;
   box-shadow: 0 6px 16px rgba(238, 77, 45, 0.35) !important;
-}
-
-.gate-btn-demo {
-  width: 100% !important;
-  padding: 9px 14px !important;
-  background: #fffbeb !important;
-  border: 1px dashed #f59e0b !important;
-  color: #92400e !important;
-  border-radius: 8px !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-  margin-top: 10px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  transition: all 0.2s !important;
-}
-
-.gate-btn-demo:hover {
-  background: #fef3c7 !important;
-  border-color: #d97706 !important;
 }
 
 .member-gate-footer {
