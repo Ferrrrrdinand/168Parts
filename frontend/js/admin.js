@@ -3567,9 +3567,17 @@ const AdminApp = {
     setBar('sys-ram-bar', ramPct);
     setText('sys-ram-detail', `Node RSS: ${m.memory?.processRssMB || 0} MB • Heap: ${m.memory?.processHeapUsedMB || 0}/${m.memory?.processHeapTotalMB || 0} MB`);
 
-    setText('sys-db-size', `${m.database?.totalGB ?? 0} GB`);
-    setText('sys-db-mb', `${m.database?.totalMB ?? 0} MB terpakai`);
-    setText('sys-db-detail', `Engine: ${(m.database?.engine || '-').toUpperCase()} (${m.database?.name || '-'}) • Ping: ${m.database?.latencyMs || 0} ms`);
+    const dbPct = Number(m.database?.usedPercent ?? 0);
+    const quotaGB = Number(m.database?.quotaGB ?? 2);
+    const dbColor = dbPct >= 90 ? '#dc2626' : (dbPct >= 75 ? '#d97706' : '#059669');
+    const dbSizeEl = document.getElementById('sys-db-size');
+    if (dbSizeEl) dbSizeEl.style.color = dbColor;
+    const dbBarEl = document.getElementById('sys-db-bar');
+    if (dbBarEl) dbBarEl.style.background = dbColor;
+    setText('sys-db-size', `${m.database?.totalGB ?? 0} / ${quotaGB} GB (${dbPct}%)`);
+    setBar('sys-db-bar', dbPct);
+    setText('sys-db-mb', `Terpakai: ${m.database?.totalMB ?? 0} MB • Sisa: ${m.database?.remainingGB ?? quotaGB} GB (${m.database?.remainingMB ?? 0} MB)`);
+    setText('sys-db-detail', `Engine: ${(m.database?.engine || '-').toUpperCase()} (${m.database?.name || '-'}) • Limit IT: ${quotaGB} GB (Hosting Unlimited) • Ping: ${m.database?.latencyMs || 0} ms`);
 
     if (m.disk && m.disk.available) {
       setText('sys-disk-val', `${m.disk.usedGB} / ${m.disk.totalGB} GB (${m.disk.usedPercent}%)`);

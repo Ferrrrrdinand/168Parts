@@ -174,6 +174,16 @@ router.get('/metrics', requireItAdmin, async (req, res) => {
       });
     }
 
+    const quotaGB = Number(process.env.DB_QUOTA_GB || 2);
+    const quotaBytes = Math.max(1, quotaGB) * (1024 ** 3);
+    const remainingBytes = Math.max(0, quotaBytes - dbInfo.totalBytes);
+    dbInfo.quotaGB = quotaGB;
+    dbInfo.quotaMB = toMB(quotaBytes);
+    dbInfo.remainingGB = Number((remainingBytes / (1024 ** 3)).toFixed(4));
+    dbInfo.remainingMB = toMB(remainingBytes);
+    dbInfo.usedPercent = Number(Math.min(100, (dbInfo.totalBytes / quotaBytes) * 100).toFixed(2));
+    dbInfo.quotaStatus = dbInfo.usedPercent >= 90 ? 'KRITIS' : (dbInfo.usedPercent >= 75 ? 'PERINGATAN' : 'AMAN');
+
     const countTable = async (sql) => {
       try {
         const r = await dbManager.query(sql);

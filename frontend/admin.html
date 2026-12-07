@@ -1479,10 +1479,13 @@
           </div>
 
           <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
-            <div style="font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase;">Database Terpakai</div>
-            <div style="font-size:24px; font-weight:900; color:#059669; margin:6px 0;" id="sys-db-size">- GB</div>
-            <div style="font-size:12px; font-weight:700; color:#0f172a; margin-bottom:4px;" id="sys-db-mb">- MB</div>
-            <div style="font-size:11.5px; color:#475569;" id="sys-db-detail">Engine: - • Latency: - ms</div>
+            <div style="font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase;">Database (Limit 2 GB)</div>
+            <div style="font-size:24px; font-weight:900; color:#059669; margin:6px 0;" id="sys-db-size">- / 2 GB</div>
+            <div style="height:6px; background:#f1f5f9; border-radius:99px; overflow:hidden; margin-bottom:8px;">
+              <div id="sys-db-bar" style="height:100%; width:0%; background:#059669; transition:width .3s;"></div>
+            </div>
+            <div style="font-size:11.5px; font-weight:700; color:#0f172a; margin-bottom:3px;" id="sys-db-mb">Terpakai: - MB • Sisa: - GB</div>
+            <div style="font-size:11px; color:#475569;" id="sys-db-detail">Engine: - • Limit IT: 2 GB • Ping: - ms</div>
           </div>
 
           <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
