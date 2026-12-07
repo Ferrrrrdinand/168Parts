@@ -105,10 +105,11 @@ router.get('/metrics', requireItAdmin, async (req, res) => {
     const toGB = (b) => Number((b / (1024 ** 3)).toFixed(2));
     const toMB = (b) => Number((b / (1024 ** 2)).toFixed(2));
 
+    const isMysql = dbManager.dbType === 'mysql' || !!dbManager.mysqlPool;
     const dbStart = Date.now();
     let dbInfo = {
-      engine: dbManager.isMysql ? 'mysql' : 'postgresql',
-      name: dbManager.dbName || '-',
+      engine: isMysql ? 'mysql' : 'postgresql',
+      name: isMysql ? (process.env.DB_NAME || 'mysql') : 'postgres',
       latencyMs: 0,
       totalBytes: 0,
       totalMB: 0,
@@ -116,7 +117,7 @@ router.get('/metrics', requireItAdmin, async (req, res) => {
       tables: []
     };
 
-    if (dbManager.isMysql) {
+    if (isMysql) {
       const tblRows = await dbManager.query(
         `SELECT table_name AS table_name,
                 COALESCE(table_rows, 0) AS row_count,
