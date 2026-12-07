@@ -246,6 +246,7 @@ class UserModel {
         MAX(o.created_at) AS last_order_date
       FROM users u
       LEFT JOIN orders o ON u.id = o.user_id
+      WHERE LOWER(COALESCE(u.role, 'buyer')) != 'admin'
       GROUP BY u.id, u.name, u.username, u.email, u.phone, u.address, u.shop_name, u.gender, u.birth_date, u.avatar, u.coordinates, u.role, u.points, u.created_at, u.updated_at
       ORDER BY u.created_at DESC
     `;

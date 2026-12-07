@@ -424,7 +424,7 @@ const AdminApp = {
       const res = await this.authFetch('/auth/customers');
       const data = await res.json();
       if (data && data.success && Array.isArray(data.customers)) {
-        this.customers = data.customers;
+        this.customers = data.customers.filter(c => String(c.role || '').toLowerCase() !== 'admin');
       }
     } catch (e) {
       console.warn('Gagal fetch /api/auth/customers', e);
