@@ -153,6 +153,14 @@
         </span>
         <span>Kelola Banner</span>
       </button>
+
+      <button class="sidebar-nav-item" data-tab="system-health" id="nav-item-system-health" style="display:none;">
+        <span class="nav-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M6 8h.01M10 8h.01"/></svg>
+        </span>
+        <span>IT System &amp; Hosting</span>
+        <span class="nav-badge" style="background:#0f172a; color:#fff;">IT</span>
+      </button>
     </nav>
 
     <div class="admin-sidebar-footer" style="display:flex; flex-direction:column; gap:8px;">
@@ -1428,6 +1436,101 @@
           </div>
         </div>
 
+      </section>
+
+      <!-- =========================================================
+           TAB 7: IT SYSTEM & HOSTING MONITOR (KHUSUS AKUN IT FERDINAND)
+           ========================================================= -->
+      <section class="admin-tab-pane" id="pane-system-health">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; background:#0f172a; color:#f8fafc; padding:16px 20px; border-radius:12px; border-left:4px solid #ee4d2d;">
+          <div>
+            <h3 style="margin:0 0 4px 0; font-size:16px; font-weight:800;">🖥️ IT System, Server &amp; Database Monitor</h3>
+            <p style="margin:0; font-size:12px; color:#94a3b8;" id="sys-last-updated">Memuat metrik real-time server hosting...</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; cursor:pointer; background:rgba(255,255,255,0.08); padding:7px 12px; border-radius:8px;">
+              <input type="checkbox" id="sys-auto-refresh-chk" onchange="AdminApp.toggleSystemAutoRefresh(this.checked)">
+              <span>Auto-Refresh (10s)</span>
+            </label>
+            <button type="button" onclick="AdminApp.fetchSystemMetrics()" style="background:#ee4d2d; color:#fff; border:none; border-radius:8px; padding:8px 14px; font-size:12.5px; font-weight:800; cursor:pointer;">
+              🔄 Refresh Sekarang
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Utama Server & Database -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:18px;">
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
+            <div style="font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase;">CPU Usage &amp; Load</div>
+            <div style="font-size:24px; font-weight:900; color:#0f172a; margin:6px 0;" id="sys-cpu-pct">- %</div>
+            <div style="height:6px; background:#f1f5f9; border-radius:99px; overflow:hidden; margin-bottom:8px;">
+              <div id="sys-cpu-bar" style="height:100%; width:0%; background:#ee4d2d; transition:width .3s;"></div>
+            </div>
+            <div style="font-size:11.5px; color:#475569;" id="sys-cpu-detail">- cores • Load: -</div>
+          </div>
+
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
+            <div style="font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase;">RAM Server &amp; Node.js</div>
+            <div style="font-size:24px; font-weight:900; color:#0f172a; margin:6px 0;" id="sys-ram-val">- GB</div>
+            <div style="height:6px; background:#f1f5f9; border-radius:99px; overflow:hidden; margin-bottom:8px;">
+              <div id="sys-ram-bar" style="height:100%; width:0%; background:#2563eb; transition:width .3s;"></div>
+            </div>
+            <div style="font-size:11.5px; color:#475569;" id="sys-ram-detail">Node RSS: - MB</div>
+          </div>
+
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
+            <div style="font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase;">Database Terpakai</div>
+            <div style="font-size:24px; font-weight:900; color:#059669; margin:6px 0;" id="sys-db-size">- GB</div>
+            <div style="font-size:12px; font-weight:700; color:#0f172a; margin-bottom:4px;" id="sys-db-mb">- MB</div>
+            <div style="font-size:11.5px; color:#475569;" id="sys-db-detail">Engine: - • Latency: - ms</div>
+          </div>
+
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
+            <div style="font-size:11.5px; font-weight:700; color:#64748b; text-transform:uppercase;">Disk Hosting</div>
+            <div style="font-size:24px; font-weight:900; color:#0f172a; margin:6px 0;" id="sys-disk-val">- GB</div>
+            <div style="height:6px; background:#f1f5f9; border-radius:99px; overflow:hidden; margin-bottom:8px;">
+              <div id="sys-disk-bar" style="height:100%; width:0%; background:#d97706; transition:width .3s;"></div>
+            </div>
+            <div style="font-size:11.5px; color:#475569;" id="sys-disk-detail">Sisa: - GB</div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Runtime & Data Website -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; margin-bottom:18px;">
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
+            <h4 style="margin:0 0 12px 0; font-size:14px; font-weight:800; color:#0f172a;">⚙️ Environment &amp; Runtime Hosting</h4>
+            <div id="sys-runtime-list" style="display:grid; gap:8px; font-size:12.5px;"></div>
+          </div>
+
+          <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
+            <h4 style="margin:0 0 12px 0; font-size:14px; font-weight:800; color:#0f172a;">🗂️ Ringkasan Data Website (Live DB)</h4>
+            <div id="sys-counts-grid" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; font-size:12.5px;"></div>
+          </div>
+        </div>
+
+        <!-- Tabel Ukuran Per Tabel Database -->
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">
+          <div style="padding:14px 18px; border-bottom:1px solid #e2e8f0; background:#f8fafc; display:flex; align-items:center; justify-content:space-between;">
+            <h4 style="margin:0; font-size:13.5px; font-weight:800; color:#0f172a;">🗄️ Breakdown Penyimpanan Per Tabel Database</h4>
+            <span style="font-size:11.5px; color:#64748b;" id="sys-table-count-label">0 tabel</span>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Nama Tabel</th>
+                  <th style="text-align:right;">Jumlah Baris</th>
+                  <th style="text-align:right;">Data (MB)</th>
+                  <th style="text-align:right;">Index (MB)</th>
+                  <th style="text-align:right;">Total (MB)</th>
+                </tr>
+              </thead>
+              <tbody id="sys-tables-tbody">
+                <tr><td colspan="5" style="text-align:center; padding:24px; color:#94a3b8;">Memuat detail tabel database...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
   </div>
 

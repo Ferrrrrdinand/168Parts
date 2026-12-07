@@ -45,6 +45,7 @@ const AdminApp = {
         if (nameEl) nameEl.textContent = data.user.name || 'Admin 168 Parts';
         const roleEl = document.getElementById('topbar-admin-role');
         if (roleEl) roleEl.textContent = 'Kanal Penjual & Admin (168 Parts)';
+        this.updateItMenuVisibility();
         return true;
       }
       return false;
@@ -162,6 +163,7 @@ const AdminApp = {
       if (nameEl) nameEl.textContent = data.user.name;
 
       this.hideAuthGate();
+      this.updateItMenuVisibility();
       await this.loadAllDashboardData();
       this.showToast(`✅ Berhasil masuk sebagai ${data.user.name}! Mode kelola & edit aktif.`);
     } catch (err) {
@@ -341,7 +343,8 @@ const AdminApp = {
         promos: '🎟️ Kelola Voucher & Kode Promo',
         broadcasts: '📢 Broadcast Notifikasi Massal ke Seluruh Member',
         flashsale: '⚡ Manajemen Flash Sale & Countdown 24 Jam',
-        c2c: '🔍 Titip Jual Member, Quality Check (QC) & Antrean Transfer'
+        c2c: '🔍 Titip Jual Member, Quality Check (QC) & Antrean Transfer',
+        'system-health': '🖥️ IT System, Hosting & Database Monitor'
       };
       titleEl.textContent = titles[tabName] || 'Dashboard Admin';
     }
@@ -357,6 +360,10 @@ const AdminApp = {
 
     if (tabName === 'broadcasts') {
       this.fetchBroadcasts();
+    }
+
+    if (tabName === 'system-health') {
+      this.fetchSystemMetrics();
     }
 
     if (tabName === 'chat') {
@@ -3500,6 +3507,150 @@ const AdminApp = {
     } catch (e) {
       console.error('Error delete broadcast:', e);
       alert('Gagal menghapus broadcast.');
+    }
+  },
+
+  isItAdmin() {
+    const email = String(this.currentUser?.email || '').toLowerCase();
+    const uname = String(this.currentUser?.username || '').toLowerCase();
+    return email === 'ferdinand@168part.com' || uname === 'ferdinand';
+  },
+
+  updateItMenuVisibility() {
+    const navIt = document.getElementById('nav-item-system-health');
+    if (navIt) {
+      navIt.style.display = this.isItAdmin() ? '' : 'none';
+    }
+  },
+
+  formatDuration(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    if (d > 0) return `${d}h ${h}j ${m}m`;
+    if (h > 0) return `${h}j ${m}m ${s % 60}d`;
+    return `${m}m ${s % 60}d`;
+  },
+
+  async fetchSystemMetrics() {
+    if (!this.isItAdmin()) return;
+    const updEl = document.getElementById('sys-last-updated');
+    if (updEl) updEl.textContent = 'Mengambil metrik terbaru dari server hosting...';
+    try {
+      const res = await this.authFetch('/system/metrics');
+      const data = await res.json();
+      if (!data || !data.success || !data.data) {
+        if (updEl) updEl.textContent = data?.message || 'Gagal memuat metrik sistem.';
+        return;
+      }
+      this.renderSystemMetrics(data.data);
+    } catch (e) {
+      if (updEl) updEl.textContent = 'Gagal terhubung ke endpoint /api/system/metrics.';
+    }
+  },
+
+  renderSystemMetrics(m) {
+    const updEl = document.getElementById('sys-last-updated');
+    if (updEl) updEl.textContent = `Terakhir diperbarui: ${new Date(m.runtime.timestamp).toLocaleString('id-ID')}`;
+
+    const cpuPct = Number(m.cpu?.usagePercent || 0);
+    const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const setBar = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.min(100, Math.max(0, pct))}%`; };
+
+    setText('sys-cpu-pct', `${cpuPct}%`);
+    setBar('sys-cpu-bar', cpuPct);
+    setText('sys-cpu-detail', `${m.cpu?.cores || 0} cores • Load: ${(m.cpu?.loadAvg || []).join(' / ')} • ${m.cpu?.model || ''}`);
+
+    const ramPct = Number(m.memory?.usedPercent || 0);
+    setText('sys-ram-val', `${m.memory?.usedGB || 0} / ${m.memory?.totalGB || 0} GB (${ramPct}%)`);
+    setBar('sys-ram-bar', ramPct);
+    setText('sys-ram-detail', `Node RSS: ${m.memory?.processRssMB || 0} MB • Heap: ${m.memory?.processHeapUsedMB || 0}/${m.memory?.processHeapTotalMB || 0} MB`);
+
+    setText('sys-db-size', `${m.database?.totalGB ?? 0} GB`);
+    setText('sys-db-mb', `${m.database?.totalMB ?? 0} MB terpakai`);
+    setText('sys-db-detail', `Engine: ${(m.database?.engine || '-').toUpperCase()} (${m.database?.name || '-'}) • Ping: ${m.database?.latencyMs || 0} ms`);
+
+    if (m.disk && m.disk.available) {
+      setText('sys-disk-val', `${m.disk.usedGB} / ${m.disk.totalGB} GB (${m.disk.usedPercent}%)`);
+      setBar('sys-disk-bar', m.disk.usedPercent);
+      setText('sys-disk-detail', `Tersedia: ${m.disk.freeGB} GB (${m.disk.mountPath})`);
+    } else {
+      setText('sys-disk-val', 'N/A');
+      setBar('sys-disk-bar', 0);
+      setText('sys-disk-detail', 'Statistik disk tidak tersedia di OS ini');
+    }
+
+    const rtEl = document.getElementById('sys-runtime-list');
+    if (rtEl) {
+      const items = [
+        ['Node.js Version', m.runtime.nodeVersion],
+        ['OS / Platform', m.runtime.platform],
+        ['Hostname', m.runtime.hostname],
+        ['Environment', m.runtime.env],
+        ['App Uptime', this.formatDuration(m.runtime.appUptimeSec)],
+        ['Server Uptime', this.formatDuration(m.runtime.osUptimeSec)],
+        ['Git Branch / Commit', `${m.runtime.gitBranch} (${m.runtime.gitCommit})`]
+      ];
+      rtEl.innerHTML = items.map(([k, v]) => `
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed #e2e8f0;">
+          <span style="color:#64748b; font-weight:600;">${k}</span>
+          <span style="color:#0f172a; font-weight:700; font-family:Consolas,monospace;">${v}</span>
+        </div>
+      `).join('');
+    }
+
+    const cntEl = document.getElementById('sys-counts-grid');
+    if (cntEl && m.counts) {
+      const boxes = [
+        ['Produk Aktif', m.counts.products],
+        ['Total Pesanan', m.counts.orders],
+        ['Akun Pelanggan', m.counts.customers],
+        ['Akun Admin / IT', m.counts.admins],
+        ['Promo / Voucher', m.counts.promos],
+        ['Banner Toko', m.counts.banners],
+        ['Pengajuan Retur', m.counts.returns],
+        ['Room Chat Live', m.counts.chats]
+      ];
+      cntEl.innerHTML = boxes.map(([label, val]) => `
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px;">
+          <div style="font-size:11px; color:#64748b; font-weight:700;">${label}</div>
+          <div style="font-size:18px; font-weight:900; color:#0f172a; margin-top:2px;">${Number(val || 0).toLocaleString('id-ID')}</div>
+        </div>
+      `).join('');
+    }
+
+    const tbody = document.getElementById('sys-tables-tbody');
+    const lbl = document.getElementById('sys-table-count-label');
+    const tables = m.database?.tables || [];
+    if (lbl) lbl.textContent = `${tables.length} tabel`;
+    if (tbody) {
+      tbody.innerHTML = tables.length === 0
+        ? '<tr><td colspan="5" style="text-align:center; padding:20px; color:#94a3b8;">Tidak ada data tabel.</td></tr>'
+        : tables.map(t => `
+          <tr>
+            <td style="font-family:Consolas,monospace; font-weight:700; color:#0f172a;">${t.name}</td>
+            <td style="text-align:right;">${Number(t.rows || 0).toLocaleString('id-ID')}</td>
+            <td style="text-align:right;">${t.dataMB} MB</td>
+            <td style="text-align:right;">${t.indexMB} MB</td>
+            <td style="text-align:right; font-weight:800; color:#ee4d2d;">${t.totalMB} MB</td>
+          </tr>
+        `).join('');
+    }
+  },
+
+  toggleSystemAutoRefresh(enabled) {
+    if (this._sysTimer) {
+      clearInterval(this._sysTimer);
+      this._sysTimer = null;
+    }
+    if (enabled) {
+      this._sysTimer = setInterval(() => {
+        const pane = document.getElementById('pane-system-health');
+        if (pane && pane.classList.contains('active')) {
+          this.fetchSystemMetrics();
+        }
+      }, 10000);
     }
   }
 };

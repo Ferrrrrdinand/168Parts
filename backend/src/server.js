@@ -13,6 +13,7 @@ const promoRoutes = require('./routes/promoRoutes');
 const bannerRoutes = require('./routes/bannerRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const systemRoutes = require('./routes/systemRoutes');
 
 const app = express();
 
@@ -42,6 +43,7 @@ app.use(['/api/promos', '/promos'], promoRoutes);
 app.use(['/api/banners', '/banners'], bannerRoutes);
 app.use(['/api/chats', '/chats'], chatRoutes);
 app.use(['/api/notifications', '/notifications'], notificationRoutes);
+app.use(['/api/system', '/system'], systemRoutes);
 
 // Health check endpoint dengan pengujian koneksi database Supabase nyata
 app.get(['/api/health', '/health', '/api/health/db', '/health/db'], async (req, res) => {
