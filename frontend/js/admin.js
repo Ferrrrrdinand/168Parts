@@ -3528,6 +3528,82 @@ const AdminApp = {
     return 'Rp ' + n.toLocaleString('id-ID');
   },
 
+  c2cActiveSubtab: 'all',
+
+  renderConsignmentTab() {
+    this.switchC2cSubtab(this.c2cActiveSubtab || 'all');
+  },
+
+  switchC2cSubtab(tab) {
+    this.c2cActiveSubtab = tab || 'all';
+    const map = { all: 'c2c-subtab-all', pending_review: 'c2c-subtab-pending', approved: 'c2c-subtab-approved', in_qc: 'c2c-subtab-inqc', payouts: 'c2c-subtab-payouts' };
+    Object.entries(map).forEach(([k, id]) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const active = k === this.c2cActiveSubtab;
+      btn.style.background = active ? '#ee4d2d' : '#ffffff';
+      btn.style.color = active ? '#ffffff' : '#64748b';
+    });
+    const itemsWrap = document.getElementById('c2c-view-items-wrap');
+    const payoutsWrap = document.getElementById('c2c-view-payouts-wrap');
+    const isPayouts = this.c2cActiveSubtab === 'payouts';
+    if (itemsWrap) itemsWrap.style.display = isPayouts ? 'none' : '';
+    if (payoutsWrap) payoutsWrap.style.display = isPayouts ? '' : 'none';
+    this.renderConsignmentTable();
+  },
+
+  renderConsignmentTable() {
+    const c2c = window.PasarinConsignment;
+    const allItems = c2c && typeof c2c.getAll === 'function' ? c2c.getAll() : [];
+    const payouts = c2c && typeof c2c.getPayoutQueue === 'function' ? c2c.getPayoutQueue() : [];
+    const setCnt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setCnt('count-c2c-all', allItems.length);
+    setCnt('count-c2c-pending', allItems.filter(x => x.status === 'pending_review').length);
+    setCnt('count-c2c-approved', allItems.filter(x => x.status === 'approved').length);
+    setCnt('count-c2c-inqc', allItems.filter(x => x.status === 'in_qc').length);
+    setCnt('count-c2c-payouts', payouts.length);
+
+    if (this.c2cActiveSubtab === 'payouts') {
+      const ptb = document.getElementById('tbody-c2c-payouts');
+      if (ptb) {
+        ptb.innerHTML = payouts.length === 0
+          ? '<tr><td colspan="7" style="text-align:center; padding:24px; color:#94a3b8;">Belum ada antrean transfer payout.</td></tr>'
+          : payouts.map(p => `
+            <tr>
+              <td style="padding:10px 16px; font-weight:700;">${p.id}</td>
+              <td style="padding:10px 16px;">${p.itemName || '-'}</td>
+              <td style="padding:10px 16px;">${p.sellerName || '-'}</td>
+              <td style="padding:10px 16px;">${p.bankAccount || '-'}</td>
+              <td style="padding:10px 16px; font-weight:700; color:#ee4d2d;">${this.formatRupiah(p.amount)}</td>
+              <td style="padding:10px 16px;">${p.status || 'Pending'}</td>
+              <td style="padding:10px 16px; text-align:center;">-</td>
+            </tr>`).join('');
+      }
+      return;
+    }
+
+    const q = (document.getElementById('c2c-search-input')?.value || '').trim().toLowerCase();
+    const filtered = allItems.filter(it => {
+      const okTab = this.c2cActiveSubtab === 'all' || it.status === this.c2cActiveSubtab;
+      const okQ = !q || (it.name || '').toLowerCase().includes(q) || (it.sellerName || '').toLowerCase().includes(q);
+      return okTab && okQ;
+    });
+    const tb = document.getElementById('tbody-c2c-items');
+    if (tb) {
+      tb.innerHTML = filtered.length === 0
+        ? '<tr><td colspan="6" style="text-align:center; padding:24px; color:#94a3b8;">Belum ada pengajuan titip jual pada filter ini.</td></tr>'
+        : filtered.map(it => `
+          <tr>
+            <td style="padding:10px 16px;">${(it.photos && it.photos.length) ? it.photos.length + ' foto' : '-'}</td>
+            <td style="padding:10px 16px; font-weight:700;">${it.name || '-'}</td>
+            <td style="padding:10px 16px;">${it.sellerName || '-'}</td>
+            <td style="padding:10px 16px; font-weight:700; color:#ee4d2d;">${this.formatRupiah(it.price)}</td>
+            <td style="padding:10px 16px;">${it.status || '-'}</td>
+            <td style="padding:10px 16px; text-align:center;">-</td>
+          </tr>`).join('');
+    }
+  },
+
   formatDuration(sec) {
     const s = Math.max(0, Math.floor(Number(sec) || 0));
     const d = Math.floor(s / 86400);
