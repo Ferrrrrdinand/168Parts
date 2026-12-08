@@ -368,7 +368,7 @@ class UserModel {
           username: 'admin168',
           email: adminEmail,
           phone: '081122334455',
-          address: 'Surabaya, Jawa Timur',
+          address: 'Jalan Manukan Dalam 18 F Nomor 24, Kel. Sukomanunggal, Kec. Sukomanunggal, Kota Surabaya, Jawa Timur 60185',
           role: 'admin',
           points: 0,
           salt,

@@ -599,9 +599,9 @@ const PasarinChatBot = {
     // 4. LOKASI TOKO & JAM OPERASIONAL
     if (q.includes('lokasi') || q.includes('alamat') || q.includes('toko') || q.includes('buka') || q.includes('tutup') || q.includes('jam') || q.includes('surabaya') || q.includes('dimana') || q.includes('di mana') || q.includes('offline') || q.includes('cabang')) {
       return {
-        text: `🏬 **Informasi Gerai Resmi 168 Part:**\n\n📍 **Alamat Toko:**\nJl. Kusuma Bangsa, Kota Surabaya, Jawa Timur\n\n⏰ **Jam Buka Toko:**\n• Senin – Sabtu: **08:30 – 20:00 WIB**\n• Minggu & Hari Libur: **09:00 – 17:00 WIB**\n\n🚚 **Layanan Pengiriman:**\n• Pengiriman Instan Kurir 168 Parts (Tiba hari yang sama di Surabaya & sekitarnya).\n• Pengiriman Reguler (J&T, JNE, SiCepat) dengan packing bubble wrap tebal dan asuransi penuh.`,
+        text: `🏬 **Informasi Gerai Resmi 168 Part:**\n\n📍 **Alamat Toko:**\nJalan Manukan Dalam 18 F Nomor 24, Desa/Kel. Sukomanunggal, Kec. Sukomanunggal, Kota Surabaya, Provinsi Jawa Timur, Kode Pos 60185\n\n⏰ **Jam Buka Toko:**\n• Senin – Sabtu: **08:30 – 20:00 WIB**\n• Minggu & Hari Libur: **09:00 – 17:00 WIB**\n\n🚚 **Layanan Pengiriman:**\n• Pengiriman Instan Kurir 168 Parts (Tiba hari yang sama di Surabaya & sekitarnya).\n• Pengiriman Reguler (J&T, JNE, SiCepat) dengan packing bubble wrap tebal dan asuransi penuh.`,
         actions: [
-          { label: 'Buka di Google Maps', icon: '🗺️', action: "window.open('https://maps.google.com/?q=Jl+Kusuma+Bangsa+Surabaya', '_blank')", isPrimary: true },
+          { label: 'Buka di Google Maps', icon: '🗺️', action: "window.open('https://maps.google.com/?q=Jalan+Manukan+Dalam+18+F+Nomor+24+Sukomanunggal+Surabaya+60185', '_blank')", isPrimary: true },
           { label: 'Pilih Pengiriman Instan', icon: '🚚', action: "window.location.hash='#/cart'; PasarinChatBot.closeChat();" }
         ]
       };
