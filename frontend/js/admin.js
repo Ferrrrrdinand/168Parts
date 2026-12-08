@@ -3523,6 +3523,11 @@ const AdminApp = {
     }
   },
 
+  formatRupiah(num) {
+    const n = Number(num || 0);
+    return 'Rp ' + n.toLocaleString('id-ID');
+  },
+
   formatDuration(sec) {
     const s = Math.max(0, Math.floor(Number(sec) || 0));
     const d = Math.floor(s / 86400);
