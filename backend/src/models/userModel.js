@@ -91,8 +91,8 @@ class UserModel {
     if (!email) return null;
     const cleanEmail = email.trim().toLowerCase();
     const rows = await dbManager.query(
-      'SELECT * FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1',
-      [cleanEmail]
+      'SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) OR LOWER(name) = LOWER(?) LIMIT 1',
+      [cleanEmail, cleanEmail, cleanEmail]
     );
     if (rows && rows.length > 0) {
       return this.formatUser(rows[0]);
@@ -246,6 +246,7 @@ class UserModel {
         MAX(o.created_at) AS last_order_date
       FROM users u
       LEFT JOIN orders o ON u.id = o.user_id
+      WHERE LOWER(COALESCE(u.role, 'buyer')) != 'admin'
       GROUP BY u.id, u.name, u.username, u.email, u.phone, u.address, u.shop_name, u.gender, u.birth_date, u.avatar, u.coordinates, u.role, u.points, u.created_at, u.updated_at
       ORDER BY u.created_at DESC
     `;
@@ -355,56 +356,25 @@ class UserModel {
     try {
       await this.ensureSchema();
 
-      // 1. Admin 168 Parts
-      const admin168 = await this.findByEmail('admin@168parts.com');
+      // 1. Akun Admin Resmi 168 Parts (untuk serah terima client)
+      const adminEmail = (process.env.ADMIN_DEFAULT_EMAIL || 'admin@168parts.com').trim().toLowerCase();
+      const adminPass = process.env.ADMIN_DEFAULT_PASSWORD || '168partsukses2026';
+      const admin168 = await this.findByEmail(adminEmail);
       if (!admin168) {
-        const { salt, hash } = this.hashPassword('admin123');
+        const { salt, hash } = this.hashPassword(adminPass);
         await this.create({
           id: 'user-admin-168',
-          name: 'Super Admin 168 Parts',
-          email: 'admin@168parts.com',
+          name: 'Admin 168 Parts',
+          username: 'admin168',
+          email: adminEmail,
           phone: '081122334455',
-          address: 'Surabaya, Jawa Timur',
+          address: 'Jalan Manukan Dalam 18 F Nomor 24, Kel. Sukomanunggal, Kec. Sukomanunggal, Kota Surabaya, Jawa Timur 60185',
           role: 'admin',
-          points: 9999,
+          points: 0,
           salt,
           hash
         });
-        console.log('✅ Akun Admin admin@168parts.com (pwd: admin123) dibuat di Supabase.');
-      }
-
-      // 2. Admin Pasarin (kompatibilitas)
-      const adminOld = await this.findByEmail('admin@pasarin.com');
-      if (!adminOld) {
-        const { salt, hash } = this.hashPassword('admin123');
-        await this.create({
-          id: 'user-admin-1',
-          name: 'Super Admin Pasarin',
-          email: 'admin@pasarin.com',
-          phone: '081122334455',
-          address: 'Surabaya, Jawa Timur',
-          role: 'admin',
-          points: 5000,
-          salt,
-          hash
-        });
-      }
-
-      // 3. User Demo
-      const demoUser = await this.findByEmail('demo@pasarin.com');
-      if (!demoUser) {
-        const { salt, hash } = this.hashPassword('demo123');
-        await this.create({
-          id: 'user-demo-1',
-          name: 'Budi Santoso',
-          email: 'demo@pasarin.com',
-          phone: '081234567890',
-          address: 'Surabaya, Jawa Timur',
-          role: 'buyer',
-          points: 250,
-          salt,
-          hash
-        });
+        console.log(`✅ Akun Admin resmi (${adminEmail}) siap.`);
       }
     } catch (e) {
       console.warn('⚠️ Gagal memverifikasi user default:', e.message);

@@ -1,5 +1,5 @@
 /* =========================================================
-   168 Parts Surabaya - Cart & Checkout Manager
+   168 Part - Cart & Checkout Manager
    ========================================================= */
 
 const PasarinCart = {
@@ -979,7 +979,7 @@ const PasarinCart = {
       elCoinDiscountVal.textContent = (this.useCoins && coinsToUse > 0)
         ? `[-${this.formatRupiah(coinsToUse)}]`
         : `[-Rp0]`;
-      elCoinDiscountVal.style.color = (this.useCoins && coinsToUse > 0) ? '#be123c' : '#94a3b8';
+      elCoinDiscountVal.style.color = (this.useCoins && coinsToUse > 0) ? '#ee4d2d' : '#94a3b8';
       elCoinDiscountVal.style.fontWeight = (this.useCoins && coinsToUse > 0) ? '700' : 'normal';
     }
     if (elCoinsRow) {
@@ -1537,7 +1537,7 @@ const PasarinCart = {
         <div class="success-checkmark-circle">✓</div>
         <h3 style="margin-bottom: 6px; font-size: 19px; font-weight: 800; color: #0f172a;">Pesanan Berhasil Dibuat!</h3>
         <p style="color: #64748b; font-size: 13px; margin-bottom: 16px; line-height: 1.5;">
-          Terima kasih telah berbelanja di 168 Parts Surabaya. Pesanan Anda telah terverifikasi dan langsung diproses penjual.
+          Terima kasih telah berbelanja di 168 Part. Pesanan Anda telah terverifikasi dan langsung diproses penjual.
         </p>
 
         <!-- Reward Poin Checkout Card (1 Poin tiap Rp1.000) -->
@@ -1558,7 +1558,7 @@ const PasarinCart = {
             <strong style="font-family: monospace; color: #0f172a;">${order.id}</strong>
           </div>
           ${order.redeemedPoints > 0 ? `
-          <div style="display: flex; justify-content: space-between; color: #be123c;">
+          <div style="display: flex; justify-content: space-between; color: #ee4d2d;">
             <span>Potongan Koin 168 (1 Poin = Rp1):</span>
             <strong>-${this.formatRupiah(order.redeemedPoints)} (${order.redeemedPoints.toLocaleString('id-ID')} Poin)</strong>
           </div>

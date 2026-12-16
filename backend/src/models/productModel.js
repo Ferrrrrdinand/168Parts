@@ -147,8 +147,15 @@ class ProductModel {
 
   // READ ALL: Mengambil Semua Produk dari Database Cloud PostgreSQL
   async findAll(filter = {}) {
-    let sql = 'SELECT * FROM products WHERE 1=1';
+    const cols = filter.full === 'true'
+      ? '*'
+      : 'id, name, slug, category, price, original_price, discount_percent, rating, sold_count, stock, location, shop_name, shop_type, icon, image, bg_pattern, is_flash_sale, flash_sale_sold, variants, created_at, updated_at';
+    let sql = `SELECT ${cols} FROM products WHERE 1=1`;
     const params = [];
+
+    if (filter.includeNoImage !== 'true') {
+      sql += " AND image IS NOT NULL AND image != ''";
+    }
 
     if (filter.q && filter.q.trim()) {
       const kw = `%${filter.q.trim()}%`;
@@ -198,7 +205,7 @@ class ProductModel {
     } else if (filter.sort === 'latest') {
       sql += ' ORDER BY created_at DESC';
     } else {
-      sql += ' ORDER BY is_flash_sale DESC, id ASC';
+      sql += " ORDER BY (CASE WHEN image IS NOT NULL AND image != '' THEN 0 ELSE 1 END) ASC, is_flash_sale DESC, id ASC";
     }
 
     if (filter.limit) {
@@ -345,8 +352,8 @@ class ProductModel {
     try {
       const timing = this.getFlashSaleTiming();
 
-      // 1. Ambil produk yang ditandai Flash Sale (Prioritas ID 168-p1 LanRui I9)
-      let rows = await dbManager.query('SELECT * FROM products WHERE is_flash_sale = true LIMIT 18');
+      // 1. Ambil produk yang ditandai Flash Sale (Prioritas yang memiliki foto Shopee asli)
+      let rows = await dbManager.query("SELECT * FROM products WHERE is_flash_sale = true ORDER BY (CASE WHEN image IS NOT NULL AND image != '' THEN 0 ELSE 1 END) ASC, sold_count DESC LIMIT 18");
 
       // Jika belum ada / kurang dari 4 produk yang di-flag, ambil produk terlaris
       if (!rows || rows.length < 4) {

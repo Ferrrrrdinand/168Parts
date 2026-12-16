@@ -3,15 +3,15 @@
    ========================================================= */
 
 :root {
-  --primary: #be123c;
-  --primary-hover: #9f1239;
-  --primary-light: #fff1f2;
+  --primary: #ee4d2d;
+  --primary-hover: #d73211;
+  --primary-light: #fff5f1;
   --bg-auth: #f8fafc;
   --card-bg: #ffffff;
   --text-main: #1e293b;
   --text-muted: #64748b;
   --border-color: #e2e8f0;
-  --border-focus: #be123c;
+  --border-focus: #ee4d2d;
   --radius: 8px;
   --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
@@ -708,7 +708,7 @@ body.auth-page {
 .btn-open-gmaps {
   background: #fff;
   border: 1.5px solid #fecdd3;
-  color: #be123c;
+  color: #ee4d2d;
   padding: 4px 10px;
   border-radius: 6px;
   font-size: 11px;
@@ -722,7 +722,7 @@ body.auth-page {
 }
 
 .btn-open-gmaps:hover {
-  background: #fff1f2;
+  background: #fff5f1;
   border-color: var(--primary);
   color: var(--primary);
   transform: translateY(-1px);

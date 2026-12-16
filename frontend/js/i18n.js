@@ -1,5 +1,5 @@
 /* =========================================================
-   168 Parts Surabaya - Internationalization & Translation (i18n)
+   168 Part - Internationalization & Translation (i18n)
    Bilingual System: Bahasa Indonesia (ID) & English (EN)
    Translates all text, banners, images, alt/titles, and modals
    ========================================================= */
@@ -30,7 +30,7 @@ const PasarinI18n = {
 
       // Hero Banners
       'banner.left_action': 'Daftar & Klaim 50RB ↗',
-      'banner.left_badge': '✨ 168 PARTS SURABAYA',
+      'banner.left_badge': '✨ 168 PART OFFICIAL',
       'banner.left_title': 'Pusat Sparepart & Alat Servis HP Terlengkap',
       'banner.pill_lcd': '🏷️ LCD & Baterai Bergaransi',
       'banner.pill_promo': '⚡ Promo Pengguna Baru: Diskon 50RB',
@@ -120,7 +120,7 @@ const PasarinI18n = {
 
       // Promo Modal
       'modal_promo.badge': '🔥 PESTA DISKON SPESIAL',
-      'modal_promo.title': '🎉 Sambut Promo Terbaik 168 Parts!',
+      'modal_promo.title': '🎉 Sambut Promo Terbaik 168 Part!',
       'modal_promo.desc': 'Klaim voucher belanja pengguna baru, gratis ongkir se-Indonesia, dan cashback kilat sekarang sebelum kuota habis!',
       'modal_promo.input_placeholder': 'PUNYA KODE VOUCHER / PROMO? KETIK DI SINI...',
       'modal_promo.use_btn': 'Gunakan Voucher',
@@ -182,7 +182,7 @@ const PasarinI18n = {
       'cart.checkout': 'Checkout Pesanan',
 
       // SEO & Footer
-      'seo.title1': '168 Parts Surabaya - Pusat Sparepart & Peralatan Servis HP Terlengkap',
+      'seo.title1': '168 Part - Pusat Sparepart & Peralatan Servis HP Terlengkap',
       'seo.desc1': '168 Parts adalah toko grosir dan eceran sparepart handphone terlengkap di Surabaya. Menyediakan LCD touchscreen, baterai original, IC power & chipset, fleksibel, lem LCD, solder station, blower, hingga perlengkapan teknisi HP dengan kualitas terjamin dan harga terbaik tanpa potongan komisi marketplace.',
       'seo.title2': 'Belanja Nyaman & Garansi Tes Teknisi',
       'seo.desc2': 'Dapatkan kemudahan order langsung dengan stok ready Surabaya, garansi tes fungsi sebelum dipasang lem, serta pengiriman cepat ke seluruh Indonesia. Mendukung pembayaran transfer bank, e-wallet, dan COD.',
@@ -197,7 +197,7 @@ const PasarinI18n = {
       'footer.blog': 'Blog Teknisi HP',
       'footer.shipping': 'Mitra Pengiriman',
       'footer.security': 'Keamanan Transaksi Terjamin',
-      'footer.copyright': '© 2026 168 Parts Surabaya. Seluruh Hak Cipta Dilindungi Undang-Undang.',
+      'footer.copyright': '© 2026 168 Part • System by Fernova. Seluruh Hak Cipta Dilindungi.',
 
       // Login & Register Page
       'login.back_home': '← Kembali ke Beranda',
@@ -249,7 +249,7 @@ const PasarinI18n = {
 
       // Hero Banners
       'banner.left_action': 'Register & Claim 50K ↗',
-      'banner.left_badge': '✨ 168 PARTS SURABAYA',
+      'banner.left_badge': '✨ 168 PART OFFICIAL',
       'banner.left_title': 'Complete Phone Spare Parts & Repair Equipment Center',
       'banner.pill_lcd': '🏷️ Warranty LCD & Batteries',
       'banner.pill_promo': '⚡ New User Promo: 50K Off',
@@ -401,7 +401,7 @@ const PasarinI18n = {
       'cart.checkout': 'Proceed to Checkout',
 
       // SEO & Footer
-      'seo.title1': '168 Parts Surabaya - Complete Phone Spare Parts & Repair Equipment Center',
+      'seo.title1': '168 Part - Complete Phone Spare Parts & Repair Equipment Center',
       'seo.desc1': '168 Parts is Surabaya’s premier wholesale and retail store for mobile phone spare parts. We supply touchscreens, original batteries, power ICs & chipsets, flex cables, UV glues, solder stations, heat guns, and professional technician tools with guaranteed quality at direct prices without marketplace fees.',
       'seo.title2': 'Comfortable Shopping & Technician Testing Warranty',
       'seo.desc2': 'Enjoy hassle-free ordering with ready stock in Surabaya, pre-installation function testing warranty, and express shipping across Indonesia. We accept bank transfer, e-wallets, and cash on delivery.',
@@ -416,7 +416,7 @@ const PasarinI18n = {
       'footer.blog': 'Technician Blog',
       'footer.shipping': 'Shipping Partners',
       'footer.security': 'Guaranteed Secure Transactions',
-      'footer.copyright': '© 2026 168 Parts Surabaya. All Rights Reserved.',
+      'footer.copyright': '© 2026 168 Part • System by Fernova. All Rights Reserved.',
 
       // Login & Register Page
       'login.back_home': '← Back to Home',
@@ -451,7 +451,7 @@ const PasarinI18n = {
   heroSlidesData: {
     id: [
       {
-        badge: '✨ 168 PARTS SURABAYA',
+        badge: '✨ 168 PART OFFICIAL',
         title: 'Pusat Sparepart & Alat Servis HP Terlengkap',
         pills: [
           '🏷️ LCD & Baterai Bergaransi',
@@ -460,7 +460,7 @@ const PasarinI18n = {
         ],
         modelImage: 'images/white-product.svg',
         modelAlt: 'Foto Produk Sparepart & Alat Servis HP 168 Parts',
-        bgGradient: 'linear-gradient(135deg, #881337 0%, #be123c 100%)',
+        bgGradient: 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)',
         targetUrl: 'login.html?promo=newuser#register',
         actionText: 'Daftar & Klaim 50RB ↗',
         actionIcon: '🎁'
@@ -513,7 +513,7 @@ const PasarinI18n = {
     ],
     en: [
       {
-        badge: '✨ 168 PARTS SURABAYA',
+        badge: '✨ 168 PART OFFICIAL',
         title: 'Complete Phone Spare Parts & Repair Equipment Center',
         pills: [
           '🏷️ Warranty LCD & Batteries',
@@ -522,7 +522,7 @@ const PasarinI18n = {
         ],
         modelImage: 'images/white-product.svg',
         modelAlt: '168 Parts Phone Spare Parts & Repair Tools Photo',
-        bgGradient: 'linear-gradient(135deg, #881337 0%, #be123c 100%)',
+        bgGradient: 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)',
         targetUrl: 'login.html?promo=newuser#register',
         actionText: 'Register & Claim 50K ↗',
         actionIcon: '🎁'
@@ -825,7 +825,7 @@ const PasarinI18n = {
     if (pillsWrap) {
       if (lang === 'en') {
         pillsWrap.innerHTML = `
-          <button type="button" class="chat-pill" style="background:#fff1f2; color:#be123c; border-color:#fecdd3; font-weight:800;" onclick="PasarinChatBot.sendQuickPrompt('Contact Admin CS')">👨‍💻 Contact Admin CS</button>
+          <button type="button" class="chat-pill" style="background:#fff5f1; color:#ee4d2d; border-color:#fecdd3; font-weight:800;" onclick="PasarinChatBot.sendQuickPrompt('Contact Admin CS')">👨‍💻 Contact Admin CS</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Order Status')">📦 Order Status</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('LCD & Battery Stock')">🔍 LCD & Battery Stock</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Promos & Vouchers')">🎟️ Promos & Vouchers</button>
@@ -834,7 +834,7 @@ const PasarinI18n = {
         `;
       } else {
         pillsWrap.innerHTML = `
-          <button type="button" class="chat-pill" style="background:#fff1f2; color:#be123c; border-color:#fecdd3; font-weight:800;" onclick="PasarinChatBot.sendQuickPrompt('Hubungi Admin CS')">👨‍💻 Hubungi Admin CS</button>
+          <button type="button" class="chat-pill" style="background:#fff5f1; color:#ee4d2d; border-color:#fecdd3; font-weight:800;" onclick="PasarinChatBot.sendQuickPrompt('Hubungi Admin CS')">👨‍💻 Hubungi Admin CS</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Cek Status Pesanan')">📦 Status Pesanan</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Tanya Stok LCD & Baterai')">🔍 Stok LCD & Baterai</button>
           <button type="button" class="chat-pill" onclick="PasarinChatBot.sendQuickPrompt('Voucher & Promo Diskon')">🎟️ Promo & Voucher</button>

@@ -97,11 +97,14 @@ const PasarinApp = {
   formatSoldCount(count) {
     const n = Number(count) || 0;
     const isEn = window.PasarinI18n && window.PasarinI18n.currentLang === 'en';
+    if (n <= 0) {
+      return isEn ? 'Ready Stock' : 'Stok Ready';
+    }
     if (n >= 1000) {
       const k = (n / 1000).toFixed(1).replace('.0', '').replace('.', isEn ? '.' : ',');
       return isEn ? `${k}k+ sold` : `${k}rb+ terjual`;
     }
-    return isEn ? `${n}+ sold` : `${n}+ terjual`;
+    return isEn ? `${n} sold/mo` : `${n} terjual/bln`;
   },
 
   renderIcon(name, cls = 'i') {
@@ -119,7 +122,7 @@ const PasarinApp = {
   renderProductMedia(p, fallbackCls = 'i lg') {
     if (p && p.image) {
       const prodName = p.name ? p.name.replace(/"/g, '&quot;') : 'Produk 168 Parts';
-      return `<img src="${p.image}" alt="${prodName}" class="prod-real-img" loading="lazy">`;
+      return `<img src="${p.image}" alt="${prodName}" class="prod-real-img" loading="lazy" onerror="this.onerror=null; this.src='images/product-placeholder.svg';">`;
     }
     return `
       <div class="no-img-placeholder">
@@ -142,7 +145,7 @@ const PasarinApp = {
     ]);
 
     if (prodRes && prodRes.success && prodRes.data && prodRes.data.length > 0) {
-      this.products = prodRes.data;
+      this.products = prodRes.data.filter(p => Boolean(p.image));
     } else {
       this.products = this.getFallbackProducts();
     }
@@ -1338,16 +1341,16 @@ const PasarinApp = {
     if (!qkEl) return;
 
     const quickServices = [
-      { icon: "phone", label: "LCD & Layar", color: "#be123c", bg: "#ffe4e6" },
-      { icon: "bolt", label: "Baterai HP", color: "#e11d48", bg: "#fff1f2" },
-      { icon: "cpu", label: "IC & Chipset", color: "#0284c7", bg: "#e0f2fe" },
-      { icon: "tool", label: "Alat Servis", color: "#ea580c", bg: "#fff7ed" },
-      { icon: "flame", label: "Solder Station", color: "#d97706", bg: "#fef3c7" },
-      { icon: "bottle", label: "Lem LCD I9", color: "#16a34a", bg: "#f0fdf4" },
-      { icon: "shield", label: "Backdoor Kaca", color: "#7c3aed", bg: "#f3e8ff" },
-      { icon: "gauge", label: "Tester & Multitester", color: "#0d9488", bg: "#f0fdfa" },
-      { icon: "scissors", label: "Pinset Presisi", color: "#059669", bg: "#ecfdf5" },
-      { icon: "tag", label: "Semua Promo", color: "#be123c", bg: "#ffe4e6" }
+      { icon: "phone", label: "LCD & Layar", cat: "LCD & Layar", color: "#ee4d2d", bg: "#ffece6" },
+      { icon: "bolt", label: "Baterai HP", cat: "Baterai HP", color: "#ff6633", bg: "#fff5f1" },
+      { icon: "cpu", label: "IC & Chipset", cat: "IC & Chipset", color: "#0284c7", bg: "#e0f2fe" },
+      { icon: "tool", label: "Alat Servis", cat: "Alat Servis & Blower", color: "#ea580c", bg: "#fff7ed" },
+      { icon: "flame", label: "Solder Station", cat: "Solder & Timah", color: "#d97706", bg: "#fef3c7" },
+      { icon: "bottle", label: "Lem LCD I9", cat: "Lem & Perekat", color: "#16a34a", bg: "#f0fdf4" },
+      { icon: "shield", label: "Backdoor Kaca", cat: "Backdoor & Kaca", color: "#7c3aed", bg: "#f3e8ff" },
+      { icon: "gauge", label: "Tester & Multitester", cat: "Alat Ukur & Tester", color: "#0d9488", bg: "#f0fdfa" },
+      { icon: "scissors", label: "Pinset Presisi", cat: "Pinset & Pembuka", color: "#059669", bg: "#ecfdf5" },
+      { icon: "tag", label: "Semua Promo", cat: null, color: "#ee4d2d", bg: "#ffece6" }
     ];
 
     const lang = window.PasarinI18n ? window.PasarinI18n.currentLang : 'id';
@@ -1366,7 +1369,7 @@ const PasarinApp = {
 
     qkEl.innerHTML = quickServices.map(item => {
       const isPromo = item.label === 'Semua Promo';
-      const hrefAttr = isPromo ? 'javascript:void(0)' : `#/search?q=${encodeURIComponent(item.label)}`;
+      const hrefAttr = isPromo ? 'javascript:void(0)' : `#/search?category=${encodeURIComponent(item.cat || item.label)}`;
       const clickAttr = isPromo ? 'onclick="PasarinApp.openPromoModal()"' : '';
       const displayLabel = (labelMap[item.label] && labelMap[item.label][lang]) || item.label;
 
@@ -1414,7 +1417,8 @@ const PasarinApp = {
     const fsEl = document.getElementById('fs');
     if (!fsEl) return;
 
-    const list = Array.isArray(items) && items.length > 0 ? items : this.products.filter(p => p.isFlashSale);
+    const rawList = Array.isArray(items) && items.length > 0 ? items : this.products.filter(p => p.isFlashSale);
+    const list = [...rawList].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
 
     fsEl.innerHTML = list.slice(0, 6).map(p => `
       <div class="fc" onclick="PasarinApp.openProductDetail('${p.id}')">
@@ -1440,11 +1444,37 @@ const PasarinApp = {
     `).join('');
   },
 
-  renderHomeGrid() {
+  setHomeSort(sortKey, btnEl) {
+    this.homeSort = sortKey || 'top_sales';
+    document.querySelectorAll('.home-sort-tab').forEach((b) => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    this.renderHomeGrid(48);
+  },
+
+  renderHomeGrid(limit = 48) {
     const gridEl = document.getElementById('grid');
     if (!gridEl) return;
 
-    gridEl.innerHTML = this.products.map((p, i) => {
+    this._homeGridLimit = limit;
+    const statProdEl = document.getElementById('shop-stat-products');
+    if (statProdEl && this.products) {
+      statProdEl.textContent = this.products.length.toLocaleString('id-ID');
+    }
+
+    const sortMode = this.homeSort || 'top_sales';
+    const sorted = [...this.products].sort((a, b) => {
+      if (sortMode === 'price_asc') return (Number(a.price) || 0) - (Number(b.price) || 0);
+      if (sortMode === 'price_desc') return (Number(b.price) || 0) - (Number(a.price) || 0);
+      if (sortMode === 'latest') return String(b.id || '').localeCompare(String(a.id || ''));
+      if (sortMode === 'popular') {
+        const rd = (Number(b.rating) || 0) - (Number(a.rating) || 0);
+        if (rd !== 0) return rd;
+      }
+      return (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0);
+    });
+    const visibleItems = sorted.slice(0, limit);
+
+    gridEl.innerHTML = visibleItems.map((p, i) => {
       const badgeClass = p.shopType === 'Mall' ? 'badge-mall' : p.shopType === 'Star+' ? 'badge-star-plus' : 'badge-star';
       const rankLabel = i === 0 ? '👑 TOP 1' : i === 1 ? '🥈 TOP 2' : i === 2 ? '🥉 TOP 3' : 'TOP ' + (i + 1);
 
@@ -1452,7 +1482,7 @@ const PasarinApp = {
         <div class="cd" onclick="PasarinApp.openProductDetail('${p.id}')">
           <!-- Top Badges Overlay -->
           <div class="cd-badges-top">
-            ${i < 4 ? `<span class="badge-top-rank">${rankLabel}</span>` : (p.isFlashSale ? '<span class="badge-hot">⚡ HOT</span>' : '')}
+            ${i < 4 && sortMode === 'top_sales' ? `<span class="badge-top-rank">${rankLabel}</span>` : (p.isFlashSale ? '<span class="badge-hot">⚡ HOT</span>' : '')}
             ${p.discountPercent ? `<span class="badge-discount">-${p.discountPercent}%</span>` : ''}
           </div>
 
@@ -1471,7 +1501,7 @@ const PasarinApp = {
           <!-- Content Body -->
           <div class="in">
             <h4 title="${p.name}">
-              <span class="shop-badge ${badgeClass}">${p.shopType || 'Mall'}</span>
+              <span class="shop-badge ${badgeClass}">${p.shopType || 'Star+'}</span>
               ${p.name}
             </h4>
 
@@ -1494,20 +1524,39 @@ const PasarinApp = {
               <div class="rating-sold">
                 <span class="star-rating">★ ${p.rating || 4.9}</span>
                 <span class="sold-dot">•</span>
-                <span class="sold-count">${this.formatSoldCount(p.soldCount || 50)}</span>
+                <span class="sold-count">${this.formatSoldCount(p.soldCount || 0)}</span>
               </div>
               <div class="location-tag">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                   <circle cx="12" cy="10" r="3"></circle>
                 </svg>
-                <span class="loc-text">${p.location || 'Indonesia'}</span>
+                <span class="loc-text">${p.location || 'Kota Bekasi'}</span>
               </div>
             </div>
           </div>
         </div>
       `;
     }).join('');
+
+    let moreBtn = document.getElementById('btn-load-more-home');
+    if (!moreBtn && gridEl.parentNode) {
+      moreBtn = document.createElement('button');
+      moreBtn.id = 'btn-load-more-home';
+      moreBtn.type = 'button';
+      moreBtn.className = 'more';
+      moreBtn.style.cssText = 'display:block; width:100%; max-width:380px; margin:18px auto 8px; cursor:pointer; background:#fff; border:1px solid #cbd5e1; color:#334155; font-weight:700;';
+      gridEl.parentNode.insertBefore(moreBtn, gridEl.nextSibling);
+    }
+    if (moreBtn) {
+      if (limit < sorted.length) {
+        moreBtn.style.display = 'block';
+        moreBtn.textContent = `Muat Lebih Banyak Produk (${visibleItems.length} / ${sorted.length.toLocaleString('id-ID')})`;
+        moreBtn.onclick = () => this.renderHomeGrid((this._homeGridLimit || 48) + 48);
+      } else {
+        moreBtn.style.display = 'none';
+      }
+    }
   },
 
   initTimer() {
@@ -1591,12 +1640,13 @@ const PasarinApp = {
       if (cartHeaderTitle) cartHeaderTitle.style.display = 'none';
       if (cartIconBtn) cartIconBtn.style.display = 'flex';
       if (searchSuggestions) searchSuggestions.style.display = 'flex';
-      document.title = 'Jual Barang & Titip Jual QC | 168 Parts Surabaya';
+      document.title = 'Jual Barang & Titip Jual QC | 168 Part';
 
       if (window.PasarinConsignment) {
         window.PasarinConsignment.renderSellPage();
       }
     } else if (isOrderReturn) {
+      if (sellView) sellView.classList.remove('active');
       if (homeView) homeView.classList.remove('active');
       if (searchView) searchView.classList.remove('active');
       if (cartView) cartView.classList.remove('active');
@@ -1646,6 +1696,7 @@ const PasarinApp = {
         this.renderUserProfileView();
       }
     } else if (isCart) {
+      if (sellView) sellView.classList.remove('active');
       if (returnView) returnView.classList.remove('active');
       if (homeView) homeView.classList.remove('active');
       if (searchView) searchView.classList.remove('active');
@@ -1663,6 +1714,7 @@ const PasarinApp = {
       document.title = 'Keranjang Belanja | 168 Parts';
       if (window.PasarinCart) window.PasarinCart.renderCartPage();
     } else if (isCheckout) {
+      if (sellView) sellView.classList.remove('active');
       if (returnView) returnView.classList.remove('active');
       if (homeView) homeView.classList.remove('active');
       if (searchView) searchView.classList.remove('active');
@@ -1680,6 +1732,7 @@ const PasarinApp = {
       document.title = 'Checkout | 168 Parts';
       if (window.PasarinCart) window.PasarinCart.renderCheckoutPage();
     } else if (isSearch) {
+      if (sellView) sellView.classList.remove('active');
       if (returnView) returnView.classList.remove('active');
       if (homeView) homeView.classList.remove('active');
       if (cartView) cartView.classList.remove('active');
@@ -1751,6 +1804,9 @@ const PasarinApp = {
 
     this.searchQuery = q;
     this.activeCategory = cat || 'Semua';
+    this.selectedLocation = null;
+    this.selectedRating = null;
+    this.priceRange = { min: null, max: null };
 
     if (q && window.PasarinSearchHistory) {
       window.PasarinSearchHistory.recordSearch(q);
@@ -1765,6 +1821,16 @@ const PasarinApp = {
     this.applySearchFilter();
   },
 
+  selectSidebarCategory(cat) {
+    this.activeCategory = cat || 'Semua';
+    this.searchQuery = '';
+    const searchInput = document.querySelector('#form-home input');
+    if (searchInput) searchInput.value = '';
+    const querySpan = document.getElementById('search-query-text');
+    if (querySpan) querySpan.textContent = (cat && cat !== 'Semua') ? `Kategori '${cat}'` : 'Semua Produk';
+    this.applySearchFilter();
+  },
+
   applySearchFilter() {
     let list = [...this.products];
 
@@ -1774,11 +1840,11 @@ const PasarinApp = {
       if (kw === 'flash' || kw === 'flash sale') {
         list = list.filter(p => p.isFlashSale);
       } else {
-        list = list.filter(p => 
-          p.name.toLowerCase().includes(kw) ||
-          (p.category && p.category.toLowerCase().includes(kw)) ||
-          (p.description && p.description.toLowerCase().includes(kw))
-        );
+        const tokens = kw.split(/\s+/).filter(Boolean);
+        list = list.filter(p => {
+          const hay = `${p.name || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase();
+          return tokens.every(t => hay.includes(t));
+        });
       }
     }
 
@@ -1819,9 +1885,12 @@ const PasarinApp = {
     this.renderSearchResults(list);
   },
 
-  renderSearchResults(items) {
+  renderSearchResults(items, limit = 60) {
     const grid = document.getElementById('search-results-grid');
     if (!grid) return;
+
+    this._lastSearchItems = items;
+    this._searchGridLimit = limit;
 
     if (items.length === 0) {
       grid.innerHTML = `
@@ -1835,7 +1904,10 @@ const PasarinApp = {
       return;
     }
 
-    grid.innerHTML = items.map(p => {
+    const sortedItems = [...items].sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
+    const visible = sortedItems.slice(0, limit);
+
+    grid.innerHTML = visible.map(p => {
       const badgeClass = p.shopType === 'Mall' ? 'badge-mall' : p.shopType === 'Star+' ? 'badge-star-plus' : 'badge-star';
       return `
         <div class="c" onclick="PasarinApp.openProductDetail('${p.id}')">
@@ -1887,7 +1959,13 @@ const PasarinApp = {
           </div>
         </div>
       `;
-    }).join('');
+    }).join('') + (limit < sortedItems.length ? `
+      <div style="grid-column: 1/-1; text-align: center; padding: 20px 0;">
+        <button type="button" onclick="PasarinApp.renderSearchResults(PasarinApp._lastSearchItems, (PasarinApp._searchGridLimit || 60) + 60)" style="background:#ee4d2d; color:#fff; border:none; padding:11px 28px; border-radius:6px; font-weight:700; font-size:13.5px; cursor:pointer; box-shadow:0 3px 10px rgba(238, 77, 45,0.2);">
+          Tampilkan 60 Produk Berikutnya (${visible.length} / ${sortedItems.length.toLocaleString('id-ID')})
+        </button>
+      </div>
+    ` : '');
   },
 
   resetFilters() {
@@ -1917,28 +1995,7 @@ const PasarinApp = {
     const origPrice = product.originalPrice ? Number(product.originalPrice) : Math.round(basePrice * 1.25);
     const nameUpper = (product.name || '').toUpperCase();
 
-    // Spesifik LanRui I9: format persis seperti di screenshot Shopee
-    if (nameUpper.includes('LANRUI') && nameUpper.includes('I9')) {
-      return [
-        {
-          name: 'LANRUI HITAM',
-          price: 25000,
-          originalPrice: 35000,
-          stock: 49,
-          colorCode: '#18181b',
-          swatchType: 'dark'
-        },
-        {
-          name: 'LANRUI TRANSPARANT',
-          price: 31000,
-          originalPrice: 42000,
-          stock: 49,
-          colorCode: '#e2e8f0',
-          swatchType: 'transparan'
-        }
-      ];
-    }
-
+    // Gunakan varian asli dari database terlebih dahulu jika tersedia
     if (Array.isArray(variants) && variants.length > 1) {
       return variants.map(v => {
         const vName = String(v.name || 'STANDAR').trim();
@@ -1978,6 +2035,30 @@ const PasarinApp = {
       });
     }
 
+    // Fallback LanRui I9 jika DB belum punya variants
+    if (nameUpper.includes('LANRUI') && nameUpper.includes('I9')) {
+      return [
+        {
+          name: 'LANRUI HITAM',
+          price: 25000,
+          originalPrice: 35000,
+          stock: baseStock,
+          image: product.image || null,
+          colorCode: '#18181b',
+          swatchType: 'dark'
+        },
+        {
+          name: 'LANRUI TRANSPARANT',
+          price: 25000,
+          originalPrice: 35000,
+          stock: baseStock,
+          image: product.image || null,
+          colorCode: '#e2e8f0',
+          swatchType: 'transparan'
+        }
+      ];
+    }
+
     // Deteksi jika judul produk mengindikasikan varian warna
     const colorDictionary = [
       { key: 'HITAM', name: 'HITAM', colorCode: '#18181b', swatchType: 'dark' },
@@ -2013,6 +2094,7 @@ const PasarinApp = {
         price: basePrice,
         originalPrice: origPrice,
         stock: Math.max(15, Math.floor(baseStock / foundColors.length)),
+        image: product.image || null,
         colorCode: c.colorCode,
         swatchType: c.swatchType
       }));
@@ -2032,6 +2114,7 @@ const PasarinApp = {
         price: Number(variants[0].price) || basePrice,
         originalPrice: variants[0].originalPrice || origPrice,
         stock: Number(variants[0].stock) || baseStock,
+        image: variants[0].image || product.image || null,
         colorCode,
         swatchType
       }];
@@ -2042,6 +2125,7 @@ const PasarinApp = {
       price: basePrice,
       originalPrice: origPrice,
       stock: baseStock,
+      image: product.image || null,
       colorCode: '#0284c7'
     }];
   },
@@ -2092,9 +2176,10 @@ const PasarinApp = {
     }
 
     // Format jumlah terjual
-    const soldFormatted = product.soldCount
-      ? (product.soldCount >= 1000 ? (product.soldCount / 1000).toFixed(1).replace('.0', '') + 'RB+' : product.soldCount)
-      : '2RB+';
+    const soldNum = Number(product.soldCount) || 0;
+    const soldFormatted = soldNum > 0
+      ? (soldNum >= 1000 ? (soldNum / 1000).toFixed(1).replace('.0', '') + 'RB+' : `${soldNum}/bln`)
+      : '0';
 
     // Label Variasi (Warna, Model, Ukuran, dll)
     let variantLabel = 'Pilihan Varian';
@@ -2112,9 +2197,9 @@ const PasarinApp = {
         <!-- Close Button -->
         <button class="pasarin-modal-close" onclick="PasarinApp.closeProductDetail()" aria-label="Tutup Detail Produk">&times;</button>
 
-        <!-- Shopee Breadcrumb Bar -->
+        <!-- Breadcrumb Bar (168 Part) -->
         <div class="shopee-breadcrumb-bar">
-          <a href="#/" onclick="PasarinApp.closeProductDetail()">Shopee</a>
+          <a href="#/" onclick="PasarinApp.closeProductDetail()">168 Part</a>
           <span class="bc-sep">&gt;</span>
           <a href="#/search?category=${encodeURIComponent(product.category || 'Alat Servis & Blower')}" onclick="PasarinApp.closeProductDetail()">Handphone &amp; Aksesoris</a>
           <span class="bc-sep">&gt;</span>
@@ -2125,47 +2210,25 @@ const PasarinApp = {
 
         <!-- Shopee Main Product Layout -->
         <div class="shopee-main-product-layout">
-          <!-- Kiri: Galeri Foto & Video Preview (Persis Screenshot Shopee) -->
+          <!-- Kiri: Galeri Foto Produk -->
           <div class="shopee-gallery-col">
             <div class="shopee-main-media-wrap">
-              ${hasPhoto ? `
-                <img id="shopee-main-product-img" src="${product.image}" alt="${product.name}">
-              ` : `
-                <div class="shopee-preview-canvas" style="width:100%; height:100%; background:linear-gradient(145deg, #1e293b 0%, #0f172a 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; position:relative; padding:24px; text-align:center; box-sizing:border-box;">
-                  <!-- Video play overlay circle persis screenshot Shopee -->
-                  <div style="width:68px; height:68px; border-radius:50%; background:rgba(255,255,255,0.18); border:2.5px solid rgba(255,255,255,0.7); display:flex; align-items:center; justify-content:center; margin-bottom:16px; backdrop-filter:blur(6px); box-shadow:0 6px 20px rgba(0,0,0,0.35);">
-                    <div style="width:0; height:0; border-top:12px solid transparent; border-bottom:12px solid transparent; border-left:18px solid #ffffff; margin-left:4px;"></div>
-                  </div>
-                  <div style="font-size:15px; font-weight:800; color:#f8fafc; letter-spacing:0.3px; margin-bottom:6px;">Pesan sekarang sebelum kehabisan!!</div>
-                  <div style="font-size:12px; color:#cbd5e1; max-width:280px; line-height:1.4;">QC Passed &bull; 100% Produk Baru Grade Original &bull; Stok Fisik Ready Surabaya</div>
-                  <div style="margin-top:14px; display:inline-flex; align-items:center; gap:6px; background:rgba(225,29,72,0.25); border:1px solid rgba(244,63,94,0.4); padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; color:#fecdd3;">
-                    <span>🛡️ Garansi Tes 7 Hari 168 Parts</span>
-                  </div>
-                </div>
-              `}
+              <img id="shopee-main-product-img" src="${hasPhoto ? product.image : 'images/product-placeholder.svg'}" alt="${product.name}" onerror="this.onerror=null; this.src='images/product-placeholder.svg';">
             </div>
 
-            <!-- Thumbnail Strip (Persis Screenshot Shopee: Video, Varian 1, Varian 2) -->
+            <!-- Thumbnail Strip (Foto Utama & Varian Unik) -->
             <div class="shopee-thumbnail-strip">
-              <!-- Video Thumb -->
-              <button type="button" class="shopee-thumb-btn active" title="Video Preview Produk" style="background:#0f172a; display:flex; align-items:center; justify-content:center; border-color:#be123c;">
-                <span style="font-size:18px; color:#ffffff;">▶</span>
-                <span class="thumb-variant-label">Video</span>
-              </button>
-              ${variants.map((v, idx) => `
+              ${hasPhoto ? `
+                <button type="button" class="shopee-thumb-btn active" title="Foto Utama: ${product.name}" onclick="const img=document.getElementById('shopee-main-product-img'); if(img) img.src='${product.image}';" style="background:#f8fafc; border:1px solid #ee4d2d;">
+                  <img src="${product.image}" alt="${product.name}" style="width:100%; height:100%; object-fit:cover;">
+                </button>
+              ` : ''}
+              ${variants.filter(v => v.image && v.image !== product.image).map((v) => `
                 <button type="button" class="shopee-thumb-btn" 
                   title="Lihat Varian: ${v.name}"
                   onclick="PasarinApp.selectVariantByName('${v.name.replace(/'/g, "\\'")}')"
                   style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:#f8fafc; border:1px solid #e2e8f0; position:relative;">
-                  ${v.image ? `
-                    <img src="${v.image}" alt="${v.name}" style="width:100%; height:100%; object-fit:cover;">
-                  ` : (v.swatchType === 'transparan' ? `
-                    <span class="chip-color-swatch swatch-transparan" style="width:24px; height:24px; border-radius:4px;"></span>
-                  ` : (v.colorCode ? `
-                    <span class="chip-color-swatch" style="width:24px; height:24px; border-radius:4px; background:${v.colorCode}; ${v.swatchType === 'white' ? 'border:1px solid #cbd5e1;' : ''}"></span>
-                  ` : `
-                    <span style="font-size:16px;">📦</span>
-                  `))}
+                  <img src="${v.image}" alt="${v.name}" style="width:100%; height:100%; object-fit:cover;">
                   <span class="thumb-variant-label" style="font-size:8.5px; max-width:60px;">${v.name}</span>
                 </button>
               `).join('')}
@@ -2212,7 +2275,7 @@ const PasarinApp = {
               </div>
               <span class="meta-stat-sep">|</span>
               <div class="meta-stat-item">
-                <strong style="border-bottom:1px solid #222; padding-bottom:1px;">${product.reviewCount || 672}</strong> Penilaian
+                <strong style="border-bottom:1px solid #222; padding-bottom:1px;">${product.reviewCount || (soldNum > 0 ? Math.max(1, Math.round(soldNum * 0.7)) : 0)}</strong> Penilaian
               </div>
               <span class="meta-stat-sep">|</span>
               <div class="meta-stat-item">
@@ -2240,17 +2303,17 @@ const PasarinApp = {
                   Dapatkan Voucher s/d Rp10.000 jika pesanan terlambat
                 </div>
                 <div style="font-size:12px; color:#0f172a; margin-top:4px;">
-                  Ongkos Kirim: <strong style="color:#059669;">Rp0 (Gratis Ongkir 168 Parts)</strong>
+                  Ongkos Kirim: <strong style="color:#059669;">Rp0 (Gratis Ongkir 168 Part)</strong>
                 </div>
               </div>
             </div>
 
-            <!-- Field: Jaminan Shopee (Persis Screenshot) -->
+            <!-- Field: Jaminan 168 Part -->
             <div class="shopee-row-field">
-              <div class="field-label-shopee">Jaminan Shopee</div>
+              <div class="field-label-shopee">Jaminan 168 Part</div>
               <div class="field-value-shopee" style="display:flex; align-items:center; gap:6px; color:#475569;">
                 <span style="color:#ee4d2d;">🛡️</span>
-                <span>Bebas Pengembalian / Garansi Resmi 168 Parts</span>
+                <span>Bebas Pengembalian / Garansi Resmi 168 Part</span>
                 <span style="color:#94a3b8; font-size:11px;">▾</span>
               </div>
             </div>
@@ -2260,23 +2323,20 @@ const PasarinApp = {
               <div class="field-label-shopee">${variantLabel}</div>
               <div class="field-value-shopee variant-chips-grid" id="shopee-variants-list">
                 ${variants.map((v, idx) => {
-                  let swatchEl = '';
-                  if (v.image) {
-                    swatchEl = `<img src="${v.image}" class="chip-thumb-mini" alt="${v.name}">`;
-                  } else if (v.swatchType === 'transparan') {
-                    swatchEl = `<span class="chip-color-swatch swatch-transparan" title="Transparan"></span>`;
-                  } else if (v.colorCode) {
-                    swatchEl = `<span class="chip-color-swatch" style="background:${v.colorCode}; ${v.swatchType === 'white' ? 'border:1px solid #94a3b8;' : ''}" title="${v.name}"></span>`;
-                  }
+                  const vImg = v.image || product.image || 'images/product-placeholder.svg';
+                  const fallbackImg = product.image || 'images/product-placeholder.svg';
+                  const safeNameAttr = String(v.name || 'STANDAR').replace(/"/g, '&quot;');
+                  const swatchEl = `<img src="${vImg}" class="chip-thumb-mini" alt="${safeNameAttr}" onerror="this.onerror=null; this.src='${fallbackImg}';">`;
 
                   return `
                     <button type="button" 
                       class="shopee-variant-chip ${(!hasPriceRange && idx === 0) ? 'active' : ''}" 
                       data-variant-idx="${idx}"
-                      data-name="${v.name}" 
+                      data-name="${safeNameAttr}" 
                       data-price="${v.price || product.price}" 
                       data-original-price="${v.originalPrice || ''}"
                       data-stock="${v.stock || 49}"
+                      data-image="${String(vImg).replace(/"/g, '&quot;')}"
                       onclick="PasarinApp.selectProductVariant(this)">
                       ${swatchEl}
                       <span>${v.name}</span>
@@ -2324,10 +2384,10 @@ const PasarinApp = {
           <h3 class="shopee-section-title">SPESIFIKASI PRODUK</h3>
           <div class="shopee-specs-grid">
             <div class="spec-key">Kategori</div>
-            <div class="spec-val">Shopee &gt; Handphone &amp; Aksesoris &gt; ${product.category || 'Sparepart & Alat Servis'}</div>
+            <div class="spec-val">168 Part &gt; Handphone &amp; Aksesoris &gt; ${product.category || 'Sparepart &amp; Alat Servis'}</div>
 
             <div class="spec-key">Merek / Seri</div>
-            <div class="spec-val">${product.brand || (product.name.toUpperCase().includes('LANRUI') ? 'LanRui Official' : '168 Parts Certified')}</div>
+            <div class="spec-val">${product.brand || (product.name.toUpperCase().includes('LANRUI') ? 'LanRui Official' : '168 Part Original')}</div>
 
             <div class="spec-key">Kondisi</div>
             <div class="spec-val">Baru (100% Brand New Grade Original)</div>
@@ -2343,12 +2403,29 @@ const PasarinApp = {
           </div>
 
           <h3 class="shopee-section-title" style="border-top:1px solid #f0f0f0;">DESKRIPSI PRODUK</h3>
-          <div class="shopee-desc-content">${(product.description || 'Produk kualitas terbaik dengan jaminan original dan garansi terpercaya di 168 Parts Surabaya.').replace(/\n/g, '<br>')}</div>
+          <div class="shopee-desc-content" id="detail-desc-content">${(product.description || 'Memuat deskripsi lengkap produk...').replace(/\n/g, '<br>')}</div>
         </div>
       </div>
     `;
 
     modal.classList.add('active');
+
+    if (!product.description && window.PasarinAPI) {
+      window.PasarinAPI.request(`/products/${encodeURIComponent(product.id)}`).then(res => {
+        if (res && res.success && res.data && res.data.description) {
+          product.description = res.data.description;
+          const descEl = document.getElementById('detail-desc-content');
+          if (descEl && this._activeDetailProduct && this._activeDetailProduct.id === product.id) {
+            descEl.innerHTML = res.data.description.replace(/\n/g, '<br>');
+          }
+        } else {
+          const descEl = document.getElementById('detail-desc-content');
+          if (descEl && !product.description) {
+            descEl.textContent = 'Produk kualitas terbaik dengan jaminan original dan garansi terpercaya di 168 Parts Surabaya.';
+          }
+        }
+      }).catch(() => {});
+    }
   },
 
   closeProductDetail() {
@@ -2394,8 +2471,19 @@ const PasarinApp = {
     const price = Number(chipEl.getAttribute('data-price')) || this._activeDetailProduct.price;
     const origPrice = Number(chipEl.getAttribute('data-original-price')) || 0;
     const stock = Number(chipEl.getAttribute('data-stock')) || 49;
+    const vImage = chipEl.getAttribute('data-image');
 
-    this._activeDetailVariant = { name, price, originalPrice: origPrice, stock };
+    this._activeDetailVariant = { name, price, originalPrice: origPrice, stock, image: vImage };
+
+    // Update foto utama produk jika varian memiliki foto
+    const mainImgEl = document.getElementById('shopee-main-product-img');
+    if (mainImgEl && vImage) {
+      mainImgEl.onerror = () => {
+        mainImgEl.onerror = null;
+        mainImgEl.src = this._activeDetailProduct.image || 'images/product-placeholder.svg';
+      };
+      mainImgEl.src = vImage;
+    }
 
     // Update harga yang tampil seketika
     const currentPriceEl = document.getElementById('detail-current-price');
@@ -2439,7 +2527,7 @@ const PasarinApp = {
         if (title.includes(name)) {
           btn.classList.add('active');
           btn.style.borderColor = '#ee4d2d';
-        } else if (!title.includes('Video')) {
+        } else {
           btn.classList.remove('active');
           btn.style.borderColor = '#e2e8f0';
         }
@@ -2633,14 +2721,14 @@ const PasarinApp = {
             `;
           } else if (ord.returnStatus === 'rejected') {
             returnButtonHtml = `
-              <button type="button" onclick="document.getElementById('${modalId}').classList.remove('active'); window.location.hash='#/order/return?id=${ord.id}';" style="background:#fff1f2; color:#be123c; border:1px solid #fecdd3; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+              <button type="button" onclick="document.getElementById('${modalId}').classList.remove('active'); window.location.hash='#/order/return?id=${ord.id}';" style="background:#fff5f1; color:#ee4d2d; border:1px solid #fecdd3; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
                 <span>❌</span>
                 <span>Retur Ditolak (Lihat Alasan) &rsaquo;</span>
               </button>
             `;
           } else {
             returnButtonHtml = `
-              <button type="button" onclick="document.getElementById('${modalId}').classList.remove('active'); window.location.hash='#/order/return?id=${ord.id}';" style="background:#be123c; color:#ffffff; border:none; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(190,18,60,0.25);">
+              <button type="button" onclick="document.getElementById('${modalId}').classList.remove('active'); window.location.hash='#/order/return?id=${ord.id}';" style="background:#ee4d2d; color:#ffffff; border:none; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(238, 77, 45,0.25);">
                 <span>🔄</span>
                 <span>Ajukan Pengembalian Barang</span>
               </button>
@@ -2653,7 +2741,7 @@ const PasarinApp = {
             <div class="order-header-line" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #f1f5f9;">
               <div>
                 <span style="font-weight:800; color:#1e293b;">No. Pesanan:</span>
-                <span style="font-weight:700; color:#be123c;">${ord.id}</span>
+                <span style="font-weight:700; color:#ee4d2d;">${ord.id}</span>
               </div>
               <span class="badge-status" style="background:${isArrived ? '#ecfdf5' : '#eff6ff'}; color:${isArrived ? '#047857' : '#1d4ed8'}; border:1px solid ${isArrived ? '#a7f3d0' : '#bfdbfe'}; padding:3px 10px; border-radius:12px; font-size:11.5px; font-weight:700;">
                 ${isArrived ? '📦 ' + ord.status : '🚚 ' + ord.status}
@@ -2694,7 +2782,7 @@ const PasarinApp = {
 
             <div class="order-footer-line" style="display:flex; align-items:center; justify-content:space-between; pt:8px; border-top:1px dashed #e2e8f0; font-size:12px; color:#64748b;">
               <small>Metode: <b>${ord.paymentMethod || 'Transfer'}</b> • ${new Date(ord.createdAt).toLocaleDateString('id-ID')}</small>
-              <div>Total: <strong style="color:#be123c; font-size:15px; font-weight:800;">${this.formatRupiah(ord.totalAmount)}</strong></div>
+              <div>Total: <strong style="color:#ee4d2d; font-size:15px; font-weight:800;">${this.formatRupiah(ord.totalAmount)}</strong></div>
             </div>
           </div>
         `;
@@ -2744,7 +2832,7 @@ const PasarinApp = {
           <p style="font-size:13px; color:#64748b; margin-bottom:20px; max-width:440px; margin-left:auto; margin-right:auto;">
             Pilih pesanan yang sudah berstatus <b>Sampai di Tujuan</b> dari riwayat pesanan Anda untuk mengajukan garansi retur sparepart.
           </p>
-          <button type="button" onclick="PasarinApp.openOrdersModal()" style="background:#be123c; color:#ffffff; border:none; padding:10px 22px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer;">
+          <button type="button" onclick="PasarinApp.openOrdersModal()" style="background:#ee4d2d; color:#ffffff; border:none; padding:10px 22px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer;">
             Buka Riwayat Pesanan Saya
           </button>
         </div>
@@ -2769,8 +2857,8 @@ const PasarinApp = {
   },
 
   renderReturnStatusCard(container, order, ret) {
-    const statusColor = ret.status === 'Disetujui' ? '#059669' : (ret.status === 'Ditolak' ? '#be123c' : '#d97706');
-    const statusBg = ret.status === 'Disetujui' ? '#ecfdf5' : (ret.status === 'Ditolak' ? '#fff1f2' : '#fef3c7');
+    const statusColor = ret.status === 'Disetujui' ? '#059669' : (ret.status === 'Ditolak' ? '#ee4d2d' : '#d97706');
+    const statusBg = ret.status === 'Disetujui' ? '#ecfdf5' : (ret.status === 'Ditolak' ? '#fff5f1' : '#fef3c7');
     const statusBorder = ret.status === 'Disetujui' ? '#a7f3d0' : (ret.status === 'Ditolak' ? '#fecdd3' : '#fde68a');
 
     const photoList = Array.isArray(ret.photos) ? ret.photos : [];
@@ -2811,7 +2899,7 @@ const PasarinApp = {
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; font-size:12.5px; color:#475569;">
             <div>No. Pesanan: <b style="color:#0f172a;">${order.id}</b></div>
             <div>Waktu Pengajuan: <b style="color:#0f172a;">${dateFormatted} WIB</b></div>
-            <div>Total Belanja: <b style="color:#be123c;">Rp${Number(order.totalAmount || 0).toLocaleString('id-ID')}</b></div>
+            <div>Total Belanja: <b style="color:#ee4d2d;">Rp${Number(order.totalAmount || 0).toLocaleString('id-ID')}</b></div>
           </div>
         </div>
 
@@ -2896,7 +2984,7 @@ const PasarinApp = {
             <label style="font-size:14px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
               <span>📹</span>
               <span>1. Upload Video Bukti Unboxing & Tes Fungsi</span>
-              <span style="background:#fee2e2; color:#be123c; font-size:11px; font-weight:800; padding:2px 8px; border-radius:4px;">WAJIB (1 VIDEO)</span>
+              <span style="background:#fee2e2; color:#ee4d2d; font-size:11px; font-weight:800; padding:2px 8px; border-radius:4px;">WAJIB (1 VIDEO)</span>
             </label>
             <span style="font-size:12px; color:#64748b;">Maksimal 100 MB</span>
           </div>
@@ -2936,7 +3024,7 @@ const PasarinApp = {
             <label style="font-size:14px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
               <span>📸</span>
               <span>2. Upload Foto Bukti Kondisi Fisik Sparepart</span>
-              <span style="background:#fee2e2; color:#be123c; font-size:11px; font-weight:800; padding:2px 8px; border-radius:4px;">MINIMAL 2 FOTO (WAJIB)</span>
+              <span style="background:#fee2e2; color:#ee4d2d; font-size:11px; font-weight:800; padding:2px 8px; border-radius:4px;">MINIMAL 2 FOTO (WAJIB)</span>
             </label>
             <span style="font-size:12px; color:#64748b;">Maksimal 5 Foto • Maks. 5 MB / foto</span>
           </div>
@@ -2973,7 +3061,7 @@ const PasarinApp = {
           <label for="ret-reason-textarea" style="font-size:14px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px; margin-bottom:8px;">
             <span>✍️</span>
             <span>3. Alasan Pengembalian Barang</span>
-            <span style="background:#fee2e2; color:#be123c; font-size:11px; font-weight:800; padding:2px 8px; border-radius:4px;">WAJIB</span>
+            <span style="background:#fee2e2; color:#ee4d2d; font-size:11px; font-weight:800; padding:2px 8px; border-radius:4px;">WAJIB</span>
           </label>
           <p style="font-size:12px; color:#64748b; margin:0 0 10px 0;">
             Pilih kategori kendala atau tuliskan deskripsi lengkap alasan mengapa barang ingin dikembalikan:
@@ -3007,7 +3095,7 @@ const PasarinApp = {
             &larr; Batal & Kembali
           </button>
 
-          <button type="submit" id="btn-submit-return" style="background:linear-gradient(135deg, #be123c 0%, #9f1239 100%); color:#ffffff; border:none; padding:12px 28px; border-radius:8px; font-weight:800; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(190,18,60,0.35);">
+          <button type="submit" id="btn-submit-return" style="background:linear-gradient(135deg, #ee4d2d 0%, #d73211 100%); color:#ffffff; border:none; padding:12px 28px; border-radius:8px; font-weight:800; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(238, 77, 45,0.35);">
             <span>🚀</span>
             <span>Kirim Pengajuan Pengembalian</span>
           </button>
@@ -3475,7 +3563,7 @@ const PasarinApp = {
     this.currentCaptchaCode = code;
 
     // Gambar karakter dengan sudut rotasi dan warna dinamis
-    const charColors = ['#be123c', '#1e293b', '#0369a1', '#b45309', '#047857'];
+    const charColors = ['#ee4d2d', '#1e293b', '#0369a1', '#b45309', '#047857'];
     for (let i = 0; i < code.length; i++) {
       const char = code[i];
       ctx.save();
@@ -3732,7 +3820,7 @@ const PasarinApp = {
                   ${this.promos.map(pr => `
                     <tr style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#fff'">
                       <td style="padding: 10px 12px;">
-                        <span style="font-family: monospace; font-weight: 800; background: #fff1f2; color: #e11d48; padding: 3px 8px; border-radius: 4px; border: 1px solid #fecdd3;">
+                        <span style="font-family: monospace; font-weight: 800; background: #fff5f1; color: #ff6633; padding: 3px 8px; border-radius: 4px; border: 1px solid #fecdd3;">
                           ${pr.code}
                         </span>
                       </td>
@@ -4162,7 +4250,7 @@ const PasarinApp = {
         '🚚 Stok Siap Kirim Hari Ini'
       ],
       modelImage: 'images/categories/cat-lcd.svg',
-      bgGradient: 'linear-gradient(135deg, #4c0519 0%, #9f1239 100%)',
+      bgGradient: 'linear-gradient(135deg, #c92a10 0%, #d73211 100%)',
       targetUrl: '#/product/168-lcd-ip11',
       actionText: 'Lihat Produk ↗',
       actionIcon: '📱'
@@ -4176,7 +4264,7 @@ const PasarinApp = {
         '⭐ Sparepart Presisi Siap Kirim'
       ],
       modelImage: 'images/hero-banner-main.svg',
-      bgGradient: 'linear-gradient(135deg, #881337 0%, #be123c 100%)',
+      bgGradient: 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)',
       targetUrl: 'login.html?promo=newuser#register',
       actionText: 'Daftar & Klaim 50RB ↗',
       actionIcon: '🎁'
@@ -4204,7 +4292,7 @@ const PasarinApp = {
         '⚡ Kuota Terbatas untuk Member'
       ],
       modelImage: 'images/categories/cat-lem.svg',
-      bgGradient: 'linear-gradient(135deg, #881337 0%, #e11d48 100%)',
+      bgGradient: 'linear-gradient(135deg, #881337 0%, #ff6633 100%)',
       targetUrl: '#promo',
       actionText: 'Klaim Voucher ↗',
       actionIcon: '🏷️'
@@ -4221,7 +4309,7 @@ const PasarinApp = {
       pill2Val: '100RB',
       modelImage1: 'images/categories/cat-lcd.svg',
       modelImage2: 'images/categories/cat-solder.svg',
-      bgGradient: 'linear-gradient(135deg, #4c0519 0%, #9f1239 50%, #be123c 100%)',
+      bgGradient: 'linear-gradient(135deg, #c92a10 0%, #d73211 50%, #ee4d2d 100%)',
       targetUrl: '#promo'
     }
   },
@@ -4708,10 +4796,10 @@ const PasarinApp = {
     });
     if (btnElement) {
       btnElement.classList.add('active');
-      btnElement.style.background = 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)';
+      btnElement.style.background = 'linear-gradient(135deg, #ee4d2d 0%, #ff6633 100%)';
       btnElement.style.color = '#ffffff';
-      btnElement.style.borderColor = '#be123c';
-      btnElement.style.boxShadow = '0 3px 10px rgba(190, 18, 60, 0.28)';
+      btnElement.style.borderColor = '#ee4d2d';
+      btnElement.style.boxShadow = '0 3px 10px rgba(238, 77, 45, 0.28)';
       const lbl = btnElement.querySelector('.tab-label');
       if (lbl) lbl.style.color = '#ffffff';
     }
@@ -4765,13 +4853,13 @@ const PasarinApp = {
         `;
       } else if (claimCount > 0) {
         claimBtnHtml = `
-          <button class="btn-claim-voucher" onclick="PasarinApp.claimPromo('${p.code}', this)" style="background:linear-gradient(135deg, #be123c 0%, #e11d48 100%); color:#fff; border:none; padding:8px 12px; border-radius:6px; font-weight:800; font-size:11.5px; cursor:pointer;" title="Klaim lagi (+1 voucher)">
+          <button class="btn-claim-voucher" onclick="PasarinApp.claimPromo('${p.code}', this)" style="background:linear-gradient(135deg, #ee4d2d 0%, #ff6633 100%); color:#fff; border:none; padding:8px 12px; border-radius:6px; font-weight:800; font-size:11.5px; cursor:pointer;" title="Klaim lagi (+1 voucher)">
             +1 Klaim (${claimCount}/3)
           </button>
         `;
       } else {
         claimBtnHtml = `
-          <button class="btn-claim-voucher" onclick="PasarinApp.claimPromo('${p.code}', this)" style="background:linear-gradient(135deg, #be123c 0%, #e11d48 100%); color:#fff; border:none; padding:8px 14px; border-radius:6px; font-weight:800; font-size:12px; cursor:pointer;" title="Klaim voucher (maks. 3 per akun)">
+          <button class="btn-claim-voucher" onclick="PasarinApp.claimPromo('${p.code}', this)" style="background:linear-gradient(135deg, #ee4d2d 0%, #ff6633 100%); color:#fff; border:none; padding:8px 14px; border-radius:6px; font-weight:800; font-size:12px; cursor:pointer;" title="Klaim voucher (maks. 3 per akun)">
             🎟️ Klaim (0/3)
           </button>
         `;
@@ -4781,9 +4869,9 @@ const PasarinApp = {
         ongkir: '<span style="background:#e0f2fe; color:#0369a1; font-size:10px; font-weight:800; padding:2px 7px; border-radius:4px; text-transform:uppercase;">🚚 GRATIS ONGKIR</span>',
         cashback: '<span style="background:#fef3c7; color:#b45309; font-size:10px; font-weight:800; padding:2px 7px; border-radius:4px; text-transform:uppercase;">💰 CASHBACK</span>',
         lokal: '<span style="background:#f3e8ff; color:#7e22ce; font-size:10px; font-weight:800; padding:2px 7px; border-radius:4px; text-transform:uppercase;">🏬 BRAND LOKAL</span>',
-        diskon: '<span style="background:#fee2e2; color:#be123c; font-size:10px; font-weight:800; padding:2px 7px; border-radius:4px; text-transform:uppercase;">🏷️ DISKON</span>'
+        diskon: '<span style="background:#fee2e2; color:#ee4d2d; font-size:10px; font-weight:800; padding:2px 7px; border-radius:4px; text-transform:uppercase;">🏷️ DISKON</span>'
       };
-      const catBadge = catBadges[p.category] || '<span style="background:#fee2e2; color:#be123c; font-size:10px; font-weight:800; padding:2px 7px; border-radius:4px; text-transform:uppercase;">🎁 PROMO</span>';
+      const catBadge = catBadges[p.category] || '<span style="background:#fee2e2; color:#ee4d2d; font-size:10px; font-weight:800; padding:2px 7px; border-radius:4px; text-transform:uppercase;">🎁 PROMO</span>';
 
       return `
         <div class="promo-ticket" data-code="${p.code}">
@@ -4960,7 +5048,7 @@ const PasarinApp = {
       const remaining = this.promos.length - this.claimedPromos.length;
       badge.textContent = remaining > 0 ? remaining : '✓';
       badge.style.background = remaining > 0 ? '#ffffff' : '#10b981';
-      badge.style.color = remaining > 0 ? '#be123c' : '#ffffff';
+      badge.style.color = remaining > 0 ? '#ee4d2d' : '#ffffff';
     }
     const tabAll = document.querySelector('#promo-tab-all .tab-label') || document.getElementById('promo-tab-all') || document.querySelector('.promo-tabs-bar .promo-tab-item');
     if (tabAll && this.promos) {

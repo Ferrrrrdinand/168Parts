@@ -78,8 +78,8 @@ app.get(['/api/health', '/health', '/api/health/db', '/health/db'], async (req, 
     latencyMs = Date.now() - startTime;
     if (dbRes && dbRes.length > 0) {
       dbStatus = 'connected';
-      dbName = dbRes[0].db_name || 'postgres';
-      dbMessage = `Supabase PostgreSQL Cloud (${dbName}) terhubung`;
+      dbName = dbRes[0].db_name || (dbManager.dbType === 'mysql' ? (process.env.DB_NAME || 'mysql') : 'postgres');
+      dbMessage = `${dbManager.dbType === 'mysql' ? 'MySQL' : 'Supabase PostgreSQL Cloud'} (${dbName}) terhubung`;
     }
   } catch (err) {
     latencyMs = Date.now() - startTime;
@@ -94,7 +94,7 @@ app.get(['/api/health', '/health', '/api/health/db', '/health/db'], async (req, 
     status: isHealthy ? 'ok' : 'degraded',
     database: {
       status: dbStatus,
-      type: 'supabase',
+      type: dbManager.dbType,
       connected: isHealthy,
       databaseName: dbName,
       message: dbMessage,
@@ -102,7 +102,7 @@ app.get(['/api/health', '/health', '/api/health/db', '/health/db'], async (req, 
       error: errorDetail
     },
     timestamp: new Date().toISOString(),
-    service: '168 Parts Surabaya Backend API'
+    service: '168 Part System by Fernova'
   });
 });
 

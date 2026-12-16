@@ -45,6 +45,7 @@ const AdminApp = {
         if (nameEl) nameEl.textContent = data.user.name || 'Admin 168 Parts';
         const roleEl = document.getElementById('topbar-admin-role');
         if (roleEl) roleEl.textContent = 'Kanal Penjual & Admin (168 Parts)';
+        this.updateItMenuVisibility();
         return true;
       }
       return false;
@@ -162,6 +163,7 @@ const AdminApp = {
       if (nameEl) nameEl.textContent = data.user.name;
 
       this.hideAuthGate();
+      this.updateItMenuVisibility();
       await this.loadAllDashboardData();
       this.showToast(`✅ Berhasil masuk sebagai ${data.user.name}! Mode kelola & edit aktif.`);
     } catch (err) {
@@ -172,22 +174,18 @@ const AdminApp = {
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = '🔐 Masuk ke Dashboard';
+        submitBtn.textContent = 'Masuk ke Dashboard Admin';
       }
     }
   },
 
-  fillAdminCredentials() {
-    const emailInput = document.getElementById('gate-admin-email');
-    const passInput = document.getElementById('gate-admin-password');
-    if (emailInput) emailInput.value = 'admin@168parts.com';
-    if (passInput) passInput.value = 'admin123';
-  },
-
   toggleGatePassword() {
     const passInput = document.getElementById('gate-admin-password');
+    const toggleBtn = document.getElementById('btn-gate-pwd-toggle');
     if (passInput) {
-      passInput.type = passInput.type === 'password' ? 'text' : 'password';
+      const show = passInput.type === 'password';
+      passInput.type = show ? 'text' : 'password';
+      if (toggleBtn) toggleBtn.textContent = show ? 'Sembunyi' : 'Lihat';
     }
   },
 
@@ -345,7 +343,8 @@ const AdminApp = {
         promos: '🎟️ Kelola Voucher & Kode Promo',
         broadcasts: '📢 Broadcast Notifikasi Massal ke Seluruh Member',
         flashsale: '⚡ Manajemen Flash Sale & Countdown 24 Jam',
-        c2c: '🔍 Titip Jual Member, Quality Check (QC) & Antrean Transfer'
+        c2c: '🔍 Titip Jual Member, Quality Check (QC) & Antrean Transfer',
+        'system-health': '🖥️ IT System, Hosting & Database Monitor'
       };
       titleEl.textContent = titles[tabName] || 'Dashboard Admin';
     }
@@ -361,6 +360,10 @@ const AdminApp = {
 
     if (tabName === 'broadcasts') {
       this.fetchBroadcasts();
+    }
+
+    if (tabName === 'system-health') {
+      this.fetchSystemMetrics();
     }
 
     if (tabName === 'chat') {
@@ -428,7 +431,7 @@ const AdminApp = {
       const res = await this.authFetch('/auth/customers');
       const data = await res.json();
       if (data && data.success && Array.isArray(data.customers)) {
-        this.customers = data.customers;
+        this.customers = data.customers.filter(c => String(c.role || '').toLowerCase() !== 'admin');
       }
     } catch (e) {
       console.warn('Gagal fetch /api/auth/customers', e);
@@ -609,7 +612,7 @@ const AdminApp = {
       let returnBadgeHtml = '';
       if (o.returnStatus === 'pending') {
         returnBadgeHtml = `
-          <button type="button" onclick="AdminApp.openReturnReviewModal('${o.id}')" style="margin-top:6px; background:#fff1f2; color:#be123c; border:1px solid #fecdd3; padding:4px 8px; border-radius:5px; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 3px rgba(190,18,60,0.15);">
+          <button type="button" onclick="AdminApp.openReturnReviewModal('${o.id}')" style="margin-top:6px; background:#fff5f1; color:#ee4d2d; border:1px solid #fecdd3; padding:4px 8px; border-radius:5px; font-size:11px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 3px rgba(238, 77, 45,0.15);">
             <span>🔄</span>
             <span>Review Bukti Retur</span>
           </button>
@@ -780,7 +783,7 @@ const AdminApp = {
           <td style="padding: 10px;"><b>${o.id}</b><br><small style="color:#64748b;">${dateStr}</small></td>
           <td style="padding: 10px;">${o.customerName || 'Pelanggan'}<br><small style="color:#64748b;">${o.paymentMethod || 'Transfer'}</small></td>
           <td style="padding: 10px; font-size: 12px;">${itemsList || '-'}</td>
-          <td style="padding: 10px; text-align: right; font-weight: bold; color: #be123c;">Rp${Number(o.totalAmount || 0).toLocaleString('id-ID')}</td>
+          <td style="padding: 10px; text-align: right; font-weight: bold; color: #ee4d2d;">Rp${Number(o.totalAmount || 0).toLocaleString('id-ID')}</td>
           <td style="padding: 10px; text-align: center;"><span style="background:#f1f5f9; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:700;">${o.status}</span></td>
         </tr>
       `;
@@ -799,8 +802,8 @@ const AdminApp = {
         <title>Rekap Laporan Penjualan - 168 Parts Surabaya</title>
         <style>
           body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1e293b; padding: 24px; margin: 0; }
-          .header { border-bottom: 2px solid #be123c; padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
-          .brand { color: #be123c; font-size: 22px; font-weight: 800; }
+          .header { border-bottom: 2px solid #ee4d2d; padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+          .brand { color: #ee4d2d; font-size: 22px; font-weight: 800; }
           .sub { font-size: 12px; color: #64748b; margin-top: 2px; }
           .kpi-box { display: flex; gap: 16px; margin-bottom: 20px; }
           .kpi-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 18px; flex: 1; }
@@ -816,7 +819,7 @@ const AdminApp = {
       </head>
       <body>
         <div class="no-print" style="margin-bottom: 16px; display: flex; justify-content: flex-end; gap: 8px;">
-          <button onclick="window.print()" style="background:#be123c; color:#fff; border:none; padding:8px 18px; font-weight:700; border-radius:6px; cursor:pointer;">🖨️ Cetak / Simpan PDF</button>
+          <button onclick="window.print()" style="background:#ee4d2d; color:#fff; border:none; padding:8px 18px; font-weight:700; border-radius:6px; cursor:pointer;">🖨️ Cetak / Simpan PDF</button>
           <button onclick="window.close()" style="background:#e2e8f0; color:#334155; border:none; padding:8px 14px; font-weight:600; border-radius:6px; cursor:pointer;">Tutup</button>
         </div>
 
@@ -827,7 +830,7 @@ const AdminApp = {
             <div class="sub">Dicetak pada: ${printDate}</div>
           </div>
           <div style="text-align: right;">
-            <div style="font-weight: 800; font-size: 16px; color: #be123c;">REKAP PENJUALAN TOKO</div>
+            <div style="font-weight: 800; font-size: 16px; color: #ee4d2d;">REKAP PENJUALAN TOKO</div>
             <div style="font-size: 12px; color: #64748b;">Periode: Seluruh Transaksi Penjualan</div>
           </div>
         </div>
@@ -835,7 +838,7 @@ const AdminApp = {
         <div class="kpi-box">
           <div class="kpi-item">
             <div class="kpi-title">Total Pendapatan (Omzet)</div>
-            <div class="kpi-val" style="color: #be123c;">Rp${totalRevenue.toLocaleString('id-ID')}</div>
+            <div class="kpi-val" style="color: #ee4d2d;">Rp${totalRevenue.toLocaleString('id-ID')}</div>
           </div>
           <div class="kpi-item">
             <div class="kpi-title">Total Transaksi Selesai</div>
@@ -862,9 +865,9 @@ const AdminApp = {
             ${rowsHtml}
           </tbody>
           <tfoot>
-            <tr style="background: #fff1f2; font-weight: bold;">
-              <td colspan="4" style="padding: 12px; text-align: right; color: #9f1239;">TOTAL KESELURUHAN PENDAPATAN:</td>
-              <td style="padding: 12px; text-align: right; color: #be123c; font-size: 15px;">Rp${totalRevenue.toLocaleString('id-ID')}</td>
+            <tr style="background: #fff5f1; font-weight: bold;">
+              <td colspan="4" style="padding: 12px; text-align: right; color: #d73211;">TOTAL KESELURUHAN PENDAPATAN:</td>
+              <td style="padding: 12px; text-align: right; color: #ee4d2d; font-size: 15px;">Rp${totalRevenue.toLocaleString('id-ID')}</td>
               <td></td>
             </tr>
           </tfoot>
@@ -1452,7 +1455,7 @@ const AdminApp = {
       body.innerHTML = `
         <!-- Ringkasan Info Pelanggan & Pesanan -->
         <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:16px 18px; margin-bottom:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; font-size:12.5px;">
-          <div>No. Pesanan: <b style="color:#be123c;">${ret.orderId}</b></div>
+          <div>No. Pesanan: <b style="color:#ee4d2d;">${ret.orderId}</b></div>
           <div>Nama Pembeli: <b style="color:#0f172a;">${ret.userName || 'Pelanggan'}</b></div>
           <div>Waktu Pengajuan: <b style="color:#0f172a;">${dateFormatted} WIB</b></div>
           <div>Status Saat Ini: <b style="color:${ret.status === 'Disetujui' ? '#059669' : (ret.status === 'Ditolak' ? '#dc2626' : '#d97706')};">${ret.status}</b></div>
@@ -1517,7 +1520,7 @@ const AdminApp = {
             <button type="button" class="btn-secondary" onclick="AdminApp.closeReturnReviewModal()">Tutup</button>
             
             <div style="display:flex; gap:10px;">
-              <button type="button" onclick="AdminApp.submitReturnReview('${ret.id}', 'Ditolak')" style="background:#fee2e2; color:#be123c; border:1px solid #fecdd3; padding:8px 16px; border-radius:8px; font-weight:700; font-size:12.5px; cursor:pointer;">
+              <button type="button" onclick="AdminApp.submitReturnReview('${ret.id}', 'Ditolak')" style="background:#fee2e2; color:#ee4d2d; border:1px solid #fecdd3; padding:8px 16px; border-radius:8px; font-weight:700; font-size:12.5px; cursor:pointer;">
                 ❌ Tolak Pengembalian
               </button>
               <button type="button" onclick="AdminApp.submitReturnReview('${ret.id}', 'Disetujui')" style="background:linear-gradient(135deg, #059669 0%, #047857 100%); color:#ffffff; border:none; padding:8px 18px; border-radius:8px; font-weight:800; font-size:12.5px; cursor:pointer; box-shadow:0 2px 8px rgba(5,150,105,0.3);">
@@ -1640,7 +1643,7 @@ const AdminApp = {
     }
 
     // Palette warna avatar inisial
-    const avatarColors = ['#be123c', '#0284c7', '#059669', '#d97706', '#7c3aed', '#db2777', '#475569'];
+    const avatarColors = ['#ee4d2d', '#0284c7', '#059669', '#d97706', '#7c3aed', '#db2777', '#475569'];
 
     tbody.innerHTML = list.map((c, index) => {
       const color = avatarColors[index % avatarColors.length];
@@ -1654,7 +1657,7 @@ const AdminApp = {
       const isBuyer = c.role !== 'admin';
       const roleBadge = isBuyer
         ? `<span style="background:rgba(217,119,6,0.1); color:#b45309; border:1px solid rgba(217,119,6,0.25); font-size:10px; font-weight:800; padding:2px 7px; border-radius:12px; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;">⭐ MEMBER 168</span>`
-        : `<span style="background:rgba(190,18,60,0.1); color:#be123c; border:1px solid rgba(190,18,60,0.25); font-size:10px; font-weight:800; padding:2px 7px; border-radius:12px; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;">🛡️ ADMIN</span>`;
+        : `<span style="background:rgba(238, 77, 45,0.1); color:#ee4d2d; border:1px solid rgba(238, 77, 45,0.25); font-size:10px; font-weight:800; padding:2px 7px; border-radius:12px; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;">🛡️ ADMIN</span>`;
 
       const pointsFormatted = Number(c.points || 0).toLocaleString('id-ID');
       const ordersCount = Number(c.totalOrders || 0);
@@ -1724,7 +1727,7 @@ const AdminApp = {
             ${orderBadge}
           </td>
           <td style="padding:14px 16px; text-align:right; white-space:nowrap;">
-            <span style="font-weight:800; color:${ordersCount > 0 ? '#be123c' : '#94a3b8'}; font-size:13px; font-family:ui-monospace, monospace; white-space:nowrap;">${spentFormatted}</span>
+            <span style="font-weight:800; color:${ordersCount > 0 ? '#ee4d2d' : '#94a3b8'}; font-size:13px; font-family:ui-monospace, monospace; white-space:nowrap;">${spentFormatted}</span>
           </td>
           <td style="padding:14px 16px; text-align:center; font-size:12px; color:#64748b; font-weight:600; white-space:nowrap;">
             ${createdDate}
@@ -1812,7 +1815,7 @@ const AdminApp = {
                   } else if (ord.status === 'Sampai di Tujuan' || ord.status === 'Selesai') {
                     statusBadge = `<span style="background:#ecfdf5; color:#047857; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700;">✅ Selesai</span>`;
                   } else if (ord.returnStatus && ord.returnStatus !== 'none') {
-                    statusBadge = `<span style="background:#fff1f2; color:#be123c; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700;">🔄 Retur: ${ord.returnStatus}</span>`;
+                    statusBadge = `<span style="background:#fff5f1; color:#ee4d2d; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700;">🔄 Retur: ${ord.returnStatus}</span>`;
                   }
 
                   return `
@@ -1823,7 +1826,7 @@ const AdminApp = {
                       </td>
                       <td style="padding:10px 12px; color:#475569;">${ordDate}</td>
                       <td style="padding:10px 12px; max-width:240px;">${itemsSummary || '-'}</td>
-                      <td style="padding:10px 12px; text-align:right; font-weight:800; color:#be123c;">
+                      <td style="padding:10px 12px; text-align:right; font-weight:800; color:#ee4d2d;">
                         Rp${Number(ord.totalAmount || 0).toLocaleString('id-ID')}
                       </td>
                       <td style="padding:10px 12px; text-align:center;">
@@ -1839,9 +1842,9 @@ const AdminApp = {
 
       body.innerHTML = `
         <!-- Profile Banner Card -->
-        <div style="background:linear-gradient(135deg, #be123c 0%, #881337 100%); border-radius:12px; padding:20px; color:#fff; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px; box-shadow:0 4px 14px rgba(190,18,60,0.25);">
+        <div style="background:linear-gradient(135deg, #ee4d2d 0%, #881337 100%); border-radius:12px; padding:20px; color:#fff; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:20px; box-shadow:0 4px 14px rgba(238, 77, 45,0.25);">
           <div style="display:flex; align-items:center; gap:16px;">
-            <div style="width:58px; height:58px; border-radius:50%; background:#fff; color:#be123c; font-size:22px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.2);">
+            <div style="width:58px; height:58px; border-radius:50%; background:#fff; color:#ee4d2d; font-size:22px; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.2);">
               ${initials}
             </div>
             <div>
@@ -1859,7 +1862,7 @@ const AdminApp = {
             </div>
           </div>
           <div style="background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); border-radius:10px; padding:10px 16px; text-align:center; min-width:130px;">
-            <div style="font-size:11px; color:#ffe4e6; font-weight:700; text-transform:uppercase;">Saldo 168 Points</div>
+            <div style="font-size:11px; color:#ffece6; font-weight:700; text-transform:uppercase;">Saldo 168 Points</div>
             <div style="font-size:22px; font-weight:900; color:#fff; display:flex; align-items:center; justify-content:center; gap:6px; margin-top:2px;">
               <span>🪙</span>
               <span>${Number(c.points || 0).toLocaleString('id-ID')}</span>
@@ -1875,7 +1878,7 @@ const AdminApp = {
           </div>
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px;">
             <div style="font-size:12px; font-weight:700; color:#64748b;">Akumulasi Belanja</div>
-            <div style="font-size:20px; font-weight:900; color:#be123c; margin-top:4px;">Rp${Number(c.totalSpent || 0).toLocaleString('id-ID')}</div>
+            <div style="font-size:20px; font-weight:900; color:#ee4d2d; margin-top:4px;">Rp${Number(c.totalSpent || 0).toLocaleString('id-ID')}</div>
           </div>
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px;">
             <div style="font-size:12px; font-weight:700; color:#64748b;">Rata-rata per Pesanan</div>
@@ -2262,18 +2265,152 @@ const AdminApp = {
     }
   },
 
-  populateBannerProductSelects() {
+  populateBannerProductSelects(filterQuery = '', targetSide = null) {
     const leftSelect = document.getElementById('cfg-b-left-prod-select');
     const rightSelect = document.getElementById('cfg-b-right-prod-select');
     if (!this.products || this.products.length === 0) return;
 
-    const optionsHtml = '<option value="">-- Pilih Produk untuk Ditautkan Otomatis --</option>' +
-      this.products.map(p => `
-        <option value="${p.id}">[${p.category || 'Sparepart'}] ${p.name} (Rp${Number(p.price || 0).toLocaleString('id-ID')})</option>
+    const q = String(filterQuery || '').trim().toLowerCase();
+    const sorted = [...this.products]
+      .sort((a, b) => (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0))
+      .filter(p => !q || String(p.name || '').toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q))
+      .slice(0, 120);
+
+    const optionsHtml = '<option value="">-- Pilih Produk (' + sorted.length + ' teratas) --</option>' +
+      sorted.map(p => `
+        <option value="${p.id}">[${p.soldCount || 0} terjual] ${p.name} (Rp${Number(p.price || 0).toLocaleString('id-ID')})</option>
       `).join('');
 
-    if (leftSelect) leftSelect.innerHTML = optionsHtml;
-    if (rightSelect) rightSelect.innerHTML = optionsHtml;
+    if ((!targetSide || targetSide === 'left') && leftSelect) leftSelect.innerHTML = optionsHtml;
+    if ((!targetSide || targetSide === 'right') && rightSelect) rightSelect.innerHTML = optionsHtml;
+  },
+
+  filterBannerProducts(side, query) {
+    this.populateBannerProductSelects(query, side);
+  },
+
+  pickBannerColor(side, gradient) {
+    const sel = document.getElementById(`cfg-b-${side}-color`);
+    if (sel) sel.value = gradient;
+    this.updateBannerPreview();
+  },
+
+  handleBannerImageUpload(targetInputId, fileInput) {
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 600;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        const target = document.getElementById(targetInputId);
+        if (target) target.value = dataUrl;
+        this.updateBannerPreview();
+        this.showToast('✓ Gambar berhasil diupload ke preview banner!');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  },
+
+  applyBannerTemplate(templateKey) {
+    const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    const topProd = [...(this.products || [])].sort((a, b) => (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0))[0];
+    const topImg = (topProd && topProd.image) || 'images/categories/cat-lcd.svg';
+
+    const templates = {
+      terlaris: {
+        lBadge: '🔥 PRODUK TERLARIS 168 PART',
+        lTitle: (topProd && topProd.name) || 'Lem LCD Touchscreen & Backdoor Terlaris',
+        lP1: '⭐ Terjual Terbanyak Bulan Ini',
+        lP2: '🚚 Ready Stok Kota Bekasi - Kirim Hari Ini',
+        lP3: '🛡️ Kualitas Teruji Teknisi Profesional',
+        lImg: topImg,
+        lColor: 'linear-gradient(135deg, #d73211 0%, #ee4d2d 60%, #ff6633 100%)',
+        lUrl: topProd ? `#/product/${topProd.id}` : '#produk',
+        rTitle: 'Promo & Voucher 168 Part',
+        rP1T: 'DISKON S.D.', rP1V: '50%',
+        rP2T: 'VOUCHER', rP2V: '100RB',
+        rColor: 'linear-gradient(135deg, #c92a10 0%, #d73211 50%, #ee4d2d 100%)',
+        rUrl: '#promo'
+      },
+      flashsale: {
+        lBadge: '⚡ FLASH SALE 24 JAM',
+        lTitle: 'Harga Spesial Teknisi & Grosir Sparepart HP',
+        lP1: '🔥 Diskon Ekstra Hingga 50%',
+        lP2: '🎁 Voucher Tambahan s.d. 100RB',
+        lP3: '💳 Bisa COD & Transfer Instan',
+        lImg: topImg,
+        lColor: 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)',
+        lUrl: '#/search?q=flash',
+        rTitle: 'Flash Sale Hari Ini',
+        rP1T: 'HEMAT', rP1V: '50%',
+        rP2T: 'GRATIS', rP2V: 'ONGKIR',
+        rColor: 'linear-gradient(135deg, #c92a10 0%, #d73211 50%, #ee4d2d 100%)',
+        rUrl: '#promo'
+      },
+      lcd: {
+        lBadge: '📱 RESTOK LCD & IC ORIGINAL',
+        lTitle: 'LCD Touchscreen & IC Chipset Lengkap Siap Pasang',
+        lP1: '✨ Layar Jernih, Presisi & Responsif',
+        lP2: '🛡️ Garansi Tes Sebelum Lem',
+        lP3: '📦 Packing Bubble Wrap Tebal Aman',
+        lImg: 'images/categories/cat-lcd.svg',
+        lColor: 'linear-gradient(135deg, #0369a1 0%, #0284c7 100%)',
+        lUrl: '#/search?category=LCD+%26+Layar',
+        rTitle: 'Spesial Kategori LCD',
+        rP1T: 'GARANSI', rP1V: 'TES',
+        rP2T: 'VOUCHER', rP2V: '50RB',
+        rColor: 'linear-gradient(135deg, #0e7490 0%, #0891b2 100%)',
+        rUrl: '#/search?category=LCD+%26+Layar'
+      },
+      tools: {
+        lBadge: '🛠️ ALAT SERVIS PROFESIONAL',
+        lTitle: 'Solder Station, Blower, Mikroskop & Plat BGA',
+        lP1: '🔧 Peralatan Standar Counter & Lab',
+        lP2: '⚙️ Stok Lengkap 2.000+ Item Terlaris',
+        lP3: '🚀 Pengiriman Cepat Seluruh Indonesia',
+        lImg: 'images/categories/cat-tools.svg',
+        lColor: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+        lUrl: '#/search?category=Alat+Servis',
+        rTitle: 'Paket Hemat Teknisi',
+        rP1T: 'PROMO', rP1V: 'GROSIR',
+        rP2T: 'KUPON', rP2V: '100RB',
+        rColor: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+        rUrl: '#promo'
+      }
+    };
+
+    const t = templates[templateKey];
+    if (!t) return;
+    setVal('cfg-b-left-badge', t.lBadge);
+    setVal('cfg-b-left-title', t.lTitle);
+    setVal('cfg-b-left-p1', t.lP1);
+    setVal('cfg-b-left-p2', t.lP2);
+    setVal('cfg-b-left-p3', t.lP3);
+    setVal('cfg-b-left-img', t.lImg);
+    setVal('cfg-b-left-color', t.lColor);
+    setVal('cfg-b-left-url', t.lUrl);
+    setVal('cfg-b-right-title', t.rTitle);
+    setVal('cfg-b-right-p1-title', t.rP1T);
+    setVal('cfg-b-right-p1-val', t.rP1V);
+    setVal('cfg-b-right-p2-title', t.rP2T);
+    setVal('cfg-b-right-p2-val', t.rP2V);
+    setVal('cfg-b-right-color', t.rColor);
+    setVal('cfg-b-right-url', t.rUrl);
+    this.updateBannerPreview();
+    this.showToast('✨ Template diterapkan! Klik "Simpan Banner" untuk menerbitkan.');
   },
 
   applyBannerPreset(side, url) {
@@ -2293,30 +2430,23 @@ const AdminApp = {
       inputEl.value = `#/product/${productId}`;
     }
 
-    // Optional quick banner auto-fill hint
-    if (prod && side === 'left') {
+    const autoFill = document.getElementById(`cfg-b-${side}-autofill`)?.checked !== false;
+    if (prod && autoFill && side === 'left') {
       const titleInput = document.getElementById('cfg-b-left-title');
       const badgeInput = document.getElementById('cfg-b-left-badge');
-      if (confirm(`Apakah Anda juga ingin memperbarui Judul & Badge Banner Kiri dengan produk "${prod.name}"?`)) {
-        if (titleInput) titleInput.value = prod.name;
-        if (badgeInput) badgeInput.value = '🔥 PRODUK TERBARU 168 PARTS';
-        if (prod.image) {
-          const imgInput = document.getElementById('cfg-b-left-img');
-          if (imgInput) imgInput.value = prod.image;
-        }
-      }
-    } else if (prod && side === 'right') {
+      const imgInput = document.getElementById('cfg-b-left-img');
+      if (titleInput) titleInput.value = prod.name;
+      if (badgeInput) badgeInput.value = '🔥 PRODUK TERLARIS 168 PART';
+      if (prod.image && imgInput) imgInput.value = prod.image;
+    } else if (prod && autoFill && side === 'right') {
       const titleInput = document.getElementById('cfg-b-right-title');
-      if (confirm(`Apakah Anda ingin memperbarui Judul Banner Kanan dengan produk "${prod.name}"?`)) {
-        if (titleInput) titleInput.value = prod.name;
-        if (prod.image) {
-          const img1Input = document.getElementById('cfg-b-right-img1');
-          if (img1Input) img1Input.value = prod.image;
-        }
-      }
+      const img1Input = document.getElementById('cfg-b-right-img1');
+      if (titleInput) titleInput.value = prod.name;
+      if (prod.image && img1Input) img1Input.value = prod.image;
     }
 
     this.updateBannerPreview();
+    if (prod) this.showToast(`✓ Produk "${prod.name.slice(0, 32)}..." ditautkan ke banner!`);
   },
 
   populateBannerForm() {
@@ -2332,7 +2462,7 @@ const AdminApp = {
       setVal('cfg-b-left-p2', left.pills ? left.pills[1] : '⚡ Promo Pengguna Baru: Diskon 50RB');
       setVal('cfg-b-left-p3', left.pills ? left.pills[2] : '⭐ Sparepart Presisi Siap Kirim');
       setVal('cfg-b-left-img', left.modelImage || 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=320');
-      setVal('cfg-b-left-color', left.bgGradient || 'linear-gradient(135deg, #881337 0%, #be123c 100%)');
+      setVal('cfg-b-left-color', left.bgGradient || 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)');
       setVal('cfg-b-left-url', left.targetUrl || 'login.html?promo=newuser#register');
     }
 
@@ -2344,7 +2474,7 @@ const AdminApp = {
       setVal('cfg-b-right-p2-val', right.pill2Val || '100RB');
       setVal('cfg-b-right-img1', right.modelImage1 || 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=240');
       setVal('cfg-b-right-img2', right.modelImage2 || 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=240');
-      setVal('cfg-b-right-color', right.bgGradient || 'linear-gradient(135deg, #4c0519 0%, #9f1239 50%, #be123c 100%)');
+      setVal('cfg-b-right-color', right.bgGradient || 'linear-gradient(135deg, #c92a10 0%, #d73211 50%, #ee4d2d 100%)');
       setVal('cfg-b-right-url', right.targetUrl || '#promo');
     }
 
@@ -2359,7 +2489,7 @@ const AdminApp = {
     const p2Val = document.getElementById('cfg-b-left-p2')?.value || '⚡ Promo Pengguna Baru: Diskon 50RB';
     const p3Val = document.getElementById('cfg-b-left-p3')?.value || '⭐ Sparepart Presisi Siap Kirim';
     const imgVal = document.getElementById('cfg-b-left-img')?.value || 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=320';
-    const colorVal = document.getElementById('cfg-b-left-color')?.value || 'linear-gradient(135deg, #881337 0%, #be123c 100%)';
+    const colorVal = document.getElementById('cfg-b-left-color')?.value || 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)';
     const leftUrlVal = document.getElementById('cfg-b-left-url')?.value || 'login.html?promo=newuser#register';
 
     const prevLeftBox = document.getElementById('prev-left-box');
@@ -2388,7 +2518,7 @@ const AdminApp = {
     const rp2Val = document.getElementById('cfg-b-right-p2-val')?.value || '100RB';
     const rImg1 = document.getElementById('cfg-b-right-img1')?.value || 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=240';
     const rImg2 = document.getElementById('cfg-b-right-img2')?.value || 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=240';
-    const rColor = document.getElementById('cfg-b-right-color')?.value || 'linear-gradient(135deg, #4c0519 0%, #9f1239 50%, #be123c 100%)';
+    const rColor = document.getElementById('cfg-b-right-color')?.value || 'linear-gradient(135deg, #c92a10 0%, #d73211 50%, #ee4d2d 100%)';
     const rightUrlVal = document.getElementById('cfg-b-right-url')?.value || '#promo';
 
     const prevRightBox = document.getElementById('prev-right-box');
@@ -2433,7 +2563,7 @@ const AdminApp = {
           document.getElementById('cfg-b-left-p3')?.value || '⭐ Sparepart Presisi Siap Kirim'
         ],
         modelImage: document.getElementById('cfg-b-left-img')?.value || 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=320',
-        bgGradient: document.getElementById('cfg-b-left-color')?.value || 'linear-gradient(135deg, #881337 0%, #be123c 100%)',
+        bgGradient: document.getElementById('cfg-b-left-color')?.value || 'linear-gradient(135deg, #881337 0%, #ee4d2d 100%)',
         targetUrl: document.getElementById('cfg-b-left-url')?.value.trim() || 'login.html?promo=newuser#register'
       },
       right: {
@@ -2444,7 +2574,7 @@ const AdminApp = {
         pill2Val: document.getElementById('cfg-b-right-p2-val')?.value || '100RB',
         modelImage1: document.getElementById('cfg-b-right-img1')?.value || 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=240',
         modelImage2: document.getElementById('cfg-b-right-img2')?.value || 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=240',
-        bgGradient: document.getElementById('cfg-b-right-color')?.value || 'linear-gradient(135deg, #4c0519 0%, #9f1239 50%, #be123c 100%)',
+        bgGradient: document.getElementById('cfg-b-right-color')?.value || 'linear-gradient(135deg, #c92a10 0%, #d73211 50%, #ee4d2d 100%)',
         targetUrl: document.getElementById('cfg-b-right-url')?.value.trim() || '#promo'
       }
     };
@@ -2497,20 +2627,50 @@ const AdminApp = {
 
   async checkDbHealth(showToast = false) {
     const pill = document.getElementById('admin-db-status-pill');
-    const dot = document.getElementById('admin-db-status-dot');
     const text = document.getElementById('admin-db-status-text');
+    const apiBase = (window.PasarinAPI && window.PasarinAPI.BASE_URL) ? window.PasarinAPI.BASE_URL : '/api';
 
-    if (pill) {
-      pill.classList.remove('status-pill-connected', 'status-pill-disconnected', 'status-pill-checking');
-      pill.classList.add('status-pill-no-db');
-      pill.title = 'Belum ada database karena client belum membeli database';
-    }
-    if (text) {
-      text.textContent = 'Belum Ada Database (Client Belum Membeli Database)';
+    if (showToast && pill && text) {
+      pill.classList.remove('status-pill-connected', 'status-pill-disconnected', 'status-pill-no-db');
+      pill.classList.add('status-pill-checking');
+      text.textContent = 'Memeriksa Database...';
     }
 
-    if (showToast) {
-      this.showToast('ℹ️ Status: Belum ada database karena client belum membeli database.');
+    try {
+      const res = await fetch(`${apiBase}/health`, { cache: 'no-store' });
+      const data = await res.json().catch(() => null);
+      const dbInfo = data && data.database ? data.database : {};
+      const connected = Boolean(res.ok && dbInfo.connected);
+
+      if (pill) {
+        pill.classList.remove('status-pill-no-db', 'status-pill-checking', 'status-pill-connected', 'status-pill-disconnected');
+        pill.classList.add(connected ? 'status-pill-connected' : 'status-pill-disconnected');
+        pill.title = connected
+          ? `Live: ${dbInfo.message || 'Database terhubung'} (${dbInfo.databaseName || '-'})`
+          : `Terputus: ${dbInfo.error || dbInfo.message || 'Database tidak merespons'}`;
+      }
+      if (text) {
+        if (connected) {
+          const dbType = String(dbInfo.type || 'db').toUpperCase();
+          const ms = dbInfo.latencyMs !== undefined ? ` • ${dbInfo.latencyMs}ms` : '';
+          text.textContent = `Database Terhubung (${dbType}${ms})`;
+        } else {
+          text.textContent = 'Database Terputus';
+        }
+      }
+      if (showToast) {
+        this.showToast(connected
+          ? `✅ ${dbInfo.message || 'Database terhubung'} (${dbInfo.latencyMs ?? 0}ms)`
+          : `❌ Koneksi database terputus: ${dbInfo.error || 'Server tidak merespons'}`);
+      }
+    } catch (err) {
+      if (pill) {
+        pill.classList.remove('status-pill-no-db', 'status-pill-checking', 'status-pill-connected');
+        pill.classList.add('status-pill-disconnected');
+        pill.title = 'Gagal menghubungi endpoint /api/health';
+      }
+      if (text) text.textContent = 'Database Terputus';
+      if (showToast) this.showToast('❌ Gagal memeriksa status database.');
     }
   },
 
@@ -2618,7 +2778,7 @@ const AdminApp = {
     }
     toast.style.cssText = `
       position: fixed; top: 20px; right: 24px; z-index: 99999;
-      background: ${isError ? '#be123c' : '#047857'}; color: #ffffff; padding: 12px 20px;
+      background: ${isError ? '#ee4d2d' : '#047857'}; color: #ffffff; padding: 12px 20px;
       border-radius: 8px; font-weight: 700; font-size: 13.5px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.25); transition: all 0.3s ease;
     `;
@@ -2770,7 +2930,7 @@ const AdminApp = {
       return;
     }
 
-    const avatarColors = ['#be123c', '#0284c7', '#059669', '#d97706', '#7c3aed', '#db2777', '#475569'];
+    const avatarColors = ['#ee4d2d', '#0284c7', '#059669', '#d97706', '#7c3aed', '#db2777', '#475569'];
 
     container.innerHTML = list.map((r, idx) => {
       const color = avatarColors[idx % avatarColors.length];
@@ -2892,7 +3052,7 @@ const AdminApp = {
 
     header.innerHTML = `
       <div style="display:flex; align-items:center; gap:12px;">
-        <div style="width:42px; height:42px; border-radius:50%; background:#be123c; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; box-shadow:0 2px 6px rgba(190,18,60,0.25);">
+        <div style="width:42px; height:42px; border-radius:50%; background:#ee4d2d; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; box-shadow:0 2px 6px rgba(238, 77, 45,0.25);">
           ${(r.customerName || 'U').slice(0, 2).toUpperCase()}
         </div>
         <div>
@@ -2937,7 +3097,7 @@ const AdminApp = {
       if (m.senderType === 'admin') {
         return `
           <div style="display:flex; justify-content:flex-end; margin-bottom:4px;">
-            <div style="max-width:75%; background:#be123c; color:#ffffff; padding:10px 14px; border-radius:14px 14px 2px 14px; box-shadow:0 2px 8px rgba(190,18,60,0.25);">
+            <div style="max-width:75%; background:#ee4d2d; color:#ffffff; padding:10px 14px; border-radius:14px 14px 2px 14px; box-shadow:0 2px 8px rgba(238, 77, 45,0.25);">
               <div style="font-size:10.5px; font-weight:800; color:#fecdd3; margin-bottom:3px; display:flex; align-items:center; gap:4px;">
                 <span>🛡️ ${m.senderName || 'Admin 168 Parts'}</span>
               </div>
@@ -3186,7 +3346,7 @@ const AdminApp = {
     }
 
     const catBadge = {
-      promo: '<span style="background:#fff1f2; color:#be123c; border:1px solid #fecdd3; padding:4px 10px; border-radius:9999px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">🎟️ Promo & Diskon</span>',
+      promo: '<span style="background:#fff5f1; color:#ee4d2d; border:1px solid #fecdd3; padding:4px 10px; border-radius:9999px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">🎟️ Promo & Diskon</span>',
       info: '<span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:4px 10px; border-radius:9999px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">📦 Info Produk</span>',
       system: '<span style="background:#f8fafc; color:#475569; border:1px solid #e2e8f0; padding:4px 10px; border-radius:9999px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:4px;">⚙️ Sistem Toko</span>'
     };
@@ -3197,7 +3357,7 @@ const AdminApp = {
       }) : '-';
       
       const badge = catBadge[bc.category] || catBadge['system'];
-      const actionHtml = bc.action_url ? `<div style="margin-top:5px;"><a href="${bc.action_url}" target="_blank" style="font-size:11.5px; color:#be123c; text-decoration:none; font-weight:700; display:inline-flex; align-items:center; gap:4px;">🔗 ${bc.action_label || 'Tautan'}</a></div>` : '';
+      const actionHtml = bc.action_url ? `<div style="margin-top:5px;"><a href="${bc.action_url}" target="_blank" style="font-size:11.5px; color:#ee4d2d; text-decoration:none; font-weight:700; display:inline-flex; align-items:center; gap:4px;">🔗 ${bc.action_label || 'Tautan'}</a></div>` : '';
 
       return `
         <tr style="border-bottom:1px solid #f1f5f9;">
@@ -3252,7 +3412,7 @@ const AdminApp = {
     if (prevBtn) prevBtn.textContent = labelVal;
 
     const catMeta = {
-      promo: { label: 'PROMO TOKO', icon: '🎟️', color: '#be123c', bg: '#ffe4e6' },
+      promo: { label: 'PROMO TOKO', icon: '🎟️', color: '#ee4d2d', bg: '#ffece6' },
       info: { label: 'RESTOK & INFO', icon: '📦', color: '#1d4ed8', bg: '#dbeafe' },
       system: { label: 'PENGUMUMAN TOKO', icon: '⚙️', color: '#475569', bg: '#f1f5f9' }
     };
@@ -3347,6 +3507,239 @@ const AdminApp = {
     } catch (e) {
       console.error('Error delete broadcast:', e);
       alert('Gagal menghapus broadcast.');
+    }
+  },
+
+  isItAdmin() {
+    const email = String(this.currentUser?.email || '').toLowerCase();
+    const uname = String(this.currentUser?.username || '').toLowerCase();
+    return email === 'ferdinand@168part.com' || uname === 'ferdinand';
+  },
+
+  updateItMenuVisibility() {
+    const navIt = document.getElementById('nav-item-system-health');
+    if (navIt) {
+      navIt.style.display = this.isItAdmin() ? '' : 'none';
+    }
+  },
+
+  formatRupiah(num) {
+    const n = Number(num || 0);
+    return 'Rp ' + n.toLocaleString('id-ID');
+  },
+
+  c2cActiveSubtab: 'all',
+
+  renderConsignmentTab() {
+    this.switchC2cSubtab(this.c2cActiveSubtab || 'all');
+  },
+
+  switchC2cSubtab(tab) {
+    this.c2cActiveSubtab = tab || 'all';
+    const map = { all: 'c2c-subtab-all', pending_review: 'c2c-subtab-pending', approved: 'c2c-subtab-approved', in_qc: 'c2c-subtab-inqc', payouts: 'c2c-subtab-payouts' };
+    Object.entries(map).forEach(([k, id]) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const active = k === this.c2cActiveSubtab;
+      btn.style.background = active ? '#ee4d2d' : '#ffffff';
+      btn.style.color = active ? '#ffffff' : '#64748b';
+    });
+    const itemsWrap = document.getElementById('c2c-view-items-wrap');
+    const payoutsWrap = document.getElementById('c2c-view-payouts-wrap');
+    const isPayouts = this.c2cActiveSubtab === 'payouts';
+    if (itemsWrap) itemsWrap.style.display = isPayouts ? 'none' : '';
+    if (payoutsWrap) payoutsWrap.style.display = isPayouts ? '' : 'none';
+    this.renderConsignmentTable();
+  },
+
+  renderConsignmentTable() {
+    const c2c = window.PasarinConsignment;
+    const allItems = c2c && typeof c2c.getAll === 'function' ? c2c.getAll() : [];
+    const payouts = c2c && typeof c2c.getPayoutQueue === 'function' ? c2c.getPayoutQueue() : [];
+    const setCnt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setCnt('count-c2c-all', allItems.length);
+    setCnt('count-c2c-pending', allItems.filter(x => x.status === 'pending_review').length);
+    setCnt('count-c2c-approved', allItems.filter(x => x.status === 'approved').length);
+    setCnt('count-c2c-inqc', allItems.filter(x => x.status === 'in_qc').length);
+    setCnt('count-c2c-payouts', payouts.length);
+
+    if (this.c2cActiveSubtab === 'payouts') {
+      const ptb = document.getElementById('tbody-c2c-payouts');
+      if (ptb) {
+        ptb.innerHTML = payouts.length === 0
+          ? '<tr><td colspan="7" style="text-align:center; padding:24px; color:#94a3b8;">Belum ada antrean transfer payout.</td></tr>'
+          : payouts.map(p => `
+            <tr>
+              <td style="padding:10px 16px; font-weight:700;">${p.id}</td>
+              <td style="padding:10px 16px;">${p.itemName || '-'}</td>
+              <td style="padding:10px 16px;">${p.sellerName || '-'}</td>
+              <td style="padding:10px 16px;">${p.bankAccount || '-'}</td>
+              <td style="padding:10px 16px; font-weight:700; color:#ee4d2d;">${this.formatRupiah(p.amount)}</td>
+              <td style="padding:10px 16px;">${p.status || 'Pending'}</td>
+              <td style="padding:10px 16px; text-align:center;">-</td>
+            </tr>`).join('');
+      }
+      return;
+    }
+
+    const q = (document.getElementById('c2c-search-input')?.value || '').trim().toLowerCase();
+    const filtered = allItems.filter(it => {
+      const okTab = this.c2cActiveSubtab === 'all' || it.status === this.c2cActiveSubtab;
+      const okQ = !q || (it.name || '').toLowerCase().includes(q) || (it.sellerName || '').toLowerCase().includes(q);
+      return okTab && okQ;
+    });
+    const tb = document.getElementById('tbody-c2c-items');
+    if (tb) {
+      tb.innerHTML = filtered.length === 0
+        ? '<tr><td colspan="6" style="text-align:center; padding:24px; color:#94a3b8;">Belum ada pengajuan titip jual pada filter ini.</td></tr>'
+        : filtered.map(it => `
+          <tr>
+            <td style="padding:10px 16px;">${(it.photos && it.photos.length) ? it.photos.length + ' foto' : '-'}</td>
+            <td style="padding:10px 16px; font-weight:700;">${it.name || '-'}</td>
+            <td style="padding:10px 16px;">${it.sellerName || '-'}</td>
+            <td style="padding:10px 16px; font-weight:700; color:#ee4d2d;">${this.formatRupiah(it.price)}</td>
+            <td style="padding:10px 16px;">${it.status || '-'}</td>
+            <td style="padding:10px 16px; text-align:center;">-</td>
+          </tr>`).join('');
+    }
+  },
+
+  formatDuration(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    if (d > 0) return `${d}h ${h}j ${m}m`;
+    if (h > 0) return `${h}j ${m}m ${s % 60}d`;
+    return `${m}m ${s % 60}d`;
+  },
+
+  async fetchSystemMetrics() {
+    if (!this.isItAdmin()) return;
+    const updEl = document.getElementById('sys-last-updated');
+    if (updEl) updEl.textContent = 'Mengambil metrik terbaru dari server hosting...';
+    try {
+      const res = await this.authFetch('/system/metrics');
+      const data = await res.json();
+      if (!data || !data.success || !data.data) {
+        if (updEl) updEl.textContent = data?.message || 'Gagal memuat metrik sistem.';
+        return;
+      }
+      this.renderSystemMetrics(data.data);
+    } catch (e) {
+      if (updEl) updEl.textContent = 'Gagal terhubung ke endpoint /api/system/metrics.';
+    }
+  },
+
+  renderSystemMetrics(m) {
+    const updEl = document.getElementById('sys-last-updated');
+    if (updEl) updEl.textContent = `Terakhir diperbarui: ${new Date(m.runtime.timestamp).toLocaleString('id-ID')}`;
+
+    const cpuPct = Number(m.cpu?.usagePercent || 0);
+    const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const setBar = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.min(100, Math.max(0, pct))}%`; };
+
+    setText('sys-cpu-pct', `${cpuPct}%`);
+    setBar('sys-cpu-bar', cpuPct);
+    setText('sys-cpu-detail', `${m.cpu?.cores || 0} cores • Load: ${(m.cpu?.loadAvg || []).join(' / ')} • ${m.cpu?.model || ''}`);
+
+    const ramPct = Number(m.memory?.usedPercent || 0);
+    setText('sys-ram-val', `${m.memory?.usedGB || 0} / ${m.memory?.totalGB || 0} GB (${ramPct}%)`);
+    setBar('sys-ram-bar', ramPct);
+    setText('sys-ram-detail', `Node RSS: ${m.memory?.processRssMB || 0} MB • Heap: ${m.memory?.processHeapUsedMB || 0}/${m.memory?.processHeapTotalMB || 0} MB`);
+
+    const dbPct = Number(m.database?.usedPercent ?? 0);
+    const quotaGB = Number(m.database?.quotaGB ?? 2);
+    const dbColor = dbPct >= 90 ? '#dc2626' : (dbPct >= 75 ? '#d97706' : '#059669');
+    const dbSizeEl = document.getElementById('sys-db-size');
+    if (dbSizeEl) dbSizeEl.style.color = dbColor;
+    const dbBarEl = document.getElementById('sys-db-bar');
+    if (dbBarEl) dbBarEl.style.background = dbColor;
+    setText('sys-db-size', `${m.database?.totalGB ?? 0} / ${quotaGB} GB (${dbPct}%)`);
+    setBar('sys-db-bar', dbPct);
+    setText('sys-db-mb', `Terpakai: ${m.database?.totalMB ?? 0} MB • Sisa: ${m.database?.remainingGB ?? quotaGB} GB (${m.database?.remainingMB ?? 0} MB)`);
+    setText('sys-db-detail', `Engine: ${(m.database?.engine || '-').toUpperCase()} (${m.database?.name || '-'}) • Limit IT: ${quotaGB} GB (Hosting Unlimited) • Ping: ${m.database?.latencyMs || 0} ms`);
+
+    if (m.disk && m.disk.available) {
+      setText('sys-disk-val', `${m.disk.usedGB} / ${m.disk.totalGB} GB (${m.disk.usedPercent}%)`);
+      setBar('sys-disk-bar', m.disk.usedPercent);
+      setText('sys-disk-detail', `Tersedia: ${m.disk.freeGB} GB (${m.disk.mountPath})`);
+    } else {
+      setText('sys-disk-val', 'N/A');
+      setBar('sys-disk-bar', 0);
+      setText('sys-disk-detail', 'Statistik disk tidak tersedia di OS ini');
+    }
+
+    const rtEl = document.getElementById('sys-runtime-list');
+    if (rtEl) {
+      const items = [
+        ['Node.js Version', m.runtime.nodeVersion],
+        ['OS / Platform', m.runtime.platform],
+        ['Hostname', m.runtime.hostname],
+        ['Environment', m.runtime.env],
+        ['App Uptime', this.formatDuration(m.runtime.appUptimeSec)],
+        ['Server Uptime', this.formatDuration(m.runtime.osUptimeSec)],
+        ['Git Branch / Commit', `${m.runtime.gitBranch} (${m.runtime.gitCommit})`]
+      ];
+      rtEl.innerHTML = items.map(([k, v]) => `
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed #e2e8f0;">
+          <span style="color:#64748b; font-weight:600;">${k}</span>
+          <span style="color:#0f172a; font-weight:700; font-family:Consolas,monospace;">${v}</span>
+        </div>
+      `).join('');
+    }
+
+    const cntEl = document.getElementById('sys-counts-grid');
+    if (cntEl && m.counts) {
+      const boxes = [
+        ['Produk Aktif', m.counts.products],
+        ['Total Pesanan', m.counts.orders],
+        ['Akun Pelanggan', m.counts.customers],
+        ['Akun Admin / IT', m.counts.admins],
+        ['Promo / Voucher', m.counts.promos],
+        ['Banner Toko', m.counts.banners],
+        ['Pengajuan Retur', m.counts.returns],
+        ['Room Chat Live', m.counts.chats]
+      ];
+      cntEl.innerHTML = boxes.map(([label, val]) => `
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px;">
+          <div style="font-size:11px; color:#64748b; font-weight:700;">${label}</div>
+          <div style="font-size:18px; font-weight:900; color:#0f172a; margin-top:2px;">${Number(val || 0).toLocaleString('id-ID')}</div>
+        </div>
+      `).join('');
+    }
+
+    const tbody = document.getElementById('sys-tables-tbody');
+    const lbl = document.getElementById('sys-table-count-label');
+    const tables = m.database?.tables || [];
+    if (lbl) lbl.textContent = `${tables.length} tabel`;
+    if (tbody) {
+      tbody.innerHTML = tables.length === 0
+        ? '<tr><td colspan="5" style="text-align:center; padding:20px; color:#94a3b8;">Tidak ada data tabel.</td></tr>'
+        : tables.map(t => `
+          <tr>
+            <td style="font-family:Consolas,monospace; font-weight:700; color:#0f172a;">${t.name}</td>
+            <td style="text-align:right;">${Number(t.rows || 0).toLocaleString('id-ID')}</td>
+            <td style="text-align:right;">${t.dataMB} MB</td>
+            <td style="text-align:right;">${t.indexMB} MB</td>
+            <td style="text-align:right; font-weight:800; color:#ee4d2d;">${t.totalMB} MB</td>
+          </tr>
+        `).join('');
+    }
+  },
+
+  toggleSystemAutoRefresh(enabled) {
+    if (this._sysTimer) {
+      clearInterval(this._sysTimer);
+      this._sysTimer = null;
+    }
+    if (enabled) {
+      this._sysTimer = setInterval(() => {
+        const pane = document.getElementById('pane-system-health');
+        if (pane && pane.classList.contains('active')) {
+          this.fetchSystemMetrics();
+        }
+      }, 10000);
     }
   }
 };

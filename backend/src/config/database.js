@@ -22,37 +22,100 @@ function isPlaceholderKey(val = '') {
 
 class DatabaseManager {
   constructor() {
-    this.dbType = 'supabase';
+    this.dbType = (process.env.DB_TYPE || 'supabase').toLowerCase() === 'mysql' ? 'mysql' : 'supabase';
     this.pgPool = null;
+    this.mysqlPool = null;
     this.supabaseClient = null;
     this.isConnected = false;
     this.lastError = null;
     this.activeUrl = PRIMARY_SUPABASE_URL;
+    this._initPromise = null;
   }
 
   async init() {
-    console.log('⚡ [Database] Menghubungkan ke Supabase Cloud PostgreSQL...');
-    this.lastError = null;
+    if (this.isConnected && ((this.dbType === 'mysql' && this.mysqlPool) || (this.dbType === 'supabase' && this.pgPool))) {
+      return true;
+    }
+    if (this._initPromise) {
+      return await this._initPromise;
+    }
 
-    // Coba dengan primary URL terlebih dahulu
-    let connected = await this.tryConnect(this.activeUrl);
+    this._initPromise = (async () => {
+      this.lastError = null;
 
-    // Jika gagal dan ada fallback URL, coba fallback
-    if (!connected && FALLBACK_SUPABASE_URL && FALLBACK_SUPABASE_URL !== this.activeUrl) {
-      console.warn('⚠️ [Database] Primary pooler gagal, mencoba alternatif pooler port...');
-      connected = await this.tryConnect(FALLBACK_SUPABASE_URL);
-      if (connected) {
-        this.activeUrl = FALLBACK_SUPABASE_URL;
+      if (this.dbType === 'mysql') {
+        return await this.initMysql();
       }
-    }
 
-    if (!connected) {
-      console.error('❌ [Database] Gagal terhubung ke Supabase Cloud! Database lokal dinonaktifkan.');
-      throw new Error(this.lastError ? `Koneksi database Supabase gagal: ${this.lastError.message}` : 'Koneksi database Supabase Cloud gagal.');
-    }
+      console.log('⚡ [Database] Menghubungkan ke Supabase Cloud PostgreSQL...');
 
-    console.log('✅ [Database Cloud] Sistem 100% menggunakan Supabase Cloud (PostgreSQL). Database lokal tidak digunakan.');
-    return true;
+      // Coba dengan primary URL terlebih dahulu
+      let connected = await this.tryConnect(this.activeUrl);
+
+      // Jika gagal dan ada fallback URL, coba fallback
+      if (!connected && FALLBACK_SUPABASE_URL && FALLBACK_SUPABASE_URL !== this.activeUrl) {
+        console.warn('⚠️ [Database] Primary pooler gagal, mencoba alternatif pooler port...');
+        connected = await this.tryConnect(FALLBACK_SUPABASE_URL);
+        if (connected) {
+          this.activeUrl = FALLBACK_SUPABASE_URL;
+        }
+      }
+
+      if (!connected) {
+        console.error('❌ [Database] Gagal terhubung ke Supabase Cloud! Database lokal dinonaktifkan.');
+        throw new Error(this.lastError ? `Koneksi database Supabase gagal: ${this.lastError.message}` : 'Koneksi database Supabase Cloud gagal.');
+      }
+
+      console.log('✅ [Database Cloud] Sistem 100% menggunakan Supabase Cloud (PostgreSQL). Database lokal tidak digunakan.');
+      return true;
+    })();
+
+    try {
+      return await this._initPromise;
+    } finally {
+      this._initPromise = null;
+    }
+  }
+
+  async initMysql() {
+    const host = process.env.DB_HOST || '127.0.0.1';
+    const port = Number(process.env.DB_PORT || 3306);
+    const user = process.env.DB_USER || 'root';
+    const password = process.env.DB_PASSWORD || '';
+    const database = process.env.DB_NAME || 'pasarin_db';
+
+    console.log(`⚡ [Database] Menghubungkan ke MySQL (${host}:${port}/${database})...`);
+    try {
+      const mysql = require('mysql2/promise');
+      if (this.mysqlPool) {
+        try { await this.mysqlPool.end(); } catch (e) {}
+      }
+      this.mysqlPool = mysql.createPool({
+        host,
+        port,
+        user,
+        password,
+        database,
+        waitForConnections: true,
+        connectionLimit: 10,
+        queueLimit: 0,
+        charset: 'utf8mb4'
+      });
+      await this.mysqlPool.query('SELECT 1');
+      this.isConnected = true;
+      console.log(`🐬 [MySQL] Berhasil terhubung ke database: "${database}"`);
+      return true;
+    } catch (err) {
+      this.isConnected = false;
+      this.mysqlPool = null;
+      this.lastError = {
+        message: err.message,
+        code: err.code || 'MYSQL_ERROR',
+        timestamp: new Date().toISOString()
+      };
+      console.error('❌ [Database MySQL] Gagal terhubung:', err.message);
+      throw new Error(`Koneksi database MySQL gagal: ${err.message}`);
+    }
   }
 
   /* ---------------- COBA KONEKSI KE POOLER ---------------- */
@@ -169,6 +232,10 @@ class DatabaseManager {
 <<<<<<< Updated upstream
   /* ---------------- QUERY EXECUTION (POSTGRESQL) ---------------- */
   async query(sql, params = []) {
+    if (this.dbType === 'mysql') {
+      return await this.queryMysql(sql, params);
+    }
+
     if (!this.pgPool || !this.isConnected) {
       await this.init();
     }
