@@ -58,6 +58,8 @@ CREATE TABLE IF NOT EXISTS public.promos (
 );
 
 -- 3. TABEL PENGGUNA (users)
+-- BUGFIX: model Sequelize User memakai timestamps (underscored) => kolom `updated_at`
+-- wajib ada. DDL lama hanya punya created_at sehingga INSERT user selalu gagal di Supabase.
 CREATE TABLE IF NOT EXISTS public.users (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -69,10 +71,12 @@ CREATE TABLE IF NOT EXISTS public.users (
   points INT DEFAULT 0,
   salt TEXT NOT NULL,
   hash TEXT NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT NOW()
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- 4. TABEL PESANAN (orders)
+-- BUGFIX: sama seperti users, model Order juga butuh `updated_at`.
 CREATE TABLE IF NOT EXISTS public.orders (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,
@@ -80,10 +84,14 @@ CREATE TABLE IF NOT EXISTS public.orders (
   shipping_address TEXT NOT NULL,
   payment_method TEXT NOT NULL,
   notes TEXT,
+  subtotal NUMERIC(14,2) DEFAULT 0,
+  promo_code TEXT,
+  discount_amount NUMERIC(14,2) DEFAULT 0,
   total_amount NUMERIC(14,2) NOT NULL,
   earned_points INT DEFAULT 0,
   status TEXT DEFAULT 'Sedang Diproses',
-  created_at TIMESTAMPTZ DEFAULT NOW()
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE INDEX IF NOT EXISTS idx_orders_user_id ON public.orders (user_id);
@@ -101,9 +109,13 @@ CREATE TABLE IF NOT EXISTS public.carts (
 CREATE INDEX IF NOT EXISTS idx_carts_owner ON public.carts (owner_key);
 
 -- 6. TABEL BANNERS (banners)
+-- BUGFIX: kolom harus `config_json` dengan id default 'main_banner' agar cocok dengan
+-- Sequelize model Banner (field: 'config_json') & bannerController (findByPk('main_banner')).
+-- DDL lama memakai `data` + id 'main' sehingga upsert banner gagal diam-diam di Supabase.
 CREATE TABLE IF NOT EXISTS public.banners (
-  id TEXT PRIMARY KEY DEFAULT 'main',
-  data JSONB NOT NULL,
+  id TEXT PRIMARY KEY DEFAULT 'main_banner',
+  config_json JSONB NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 

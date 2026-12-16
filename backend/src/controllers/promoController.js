@@ -117,8 +117,15 @@ exports.getMyVouchers = async (req, res) => {
 
 exports.validatePromo = async (req, res) => {
   try {
+<<<<<<< Updated upstream
     const { code, subtotal = 0 } = req.body;
     const userId = getUserId(req);
+=======
+    const { code } = req.body;
+    // BUGFIX: frontend React mengirim `totalAmount`, backend lama membaca `subtotal`
+    // sehingga nilai selalu 0 dan promo tidak pernah lolos minimum belanja.
+    const subtotal = req.body.subtotal !== undefined ? req.body.subtotal : (req.body.totalAmount !== undefined ? req.body.totalAmount : 0);
+>>>>>>> Stashed changes
 
     if (!code || !code.trim()) {
       return res.status(400).json({
@@ -292,7 +299,9 @@ exports.updatePromo = async (req, res) => {
 exports.togglePromoStatus = async (req, res) => {
   try {
     const { code } = req.params;
-    const { isActive } = req.body;
+    // BUGFIX: frontend mengirim `is_active`, lama hanya membaca `isActive`
+    // => Boolean(undefined) === false sehingga toggle selalu jadi NONAKTIF.
+    const isActive = req.body.isActive !== undefined ? req.body.isActive : req.body.is_active;
     const existing = await promoModel.findByCode(code);
     if (!existing) {
       return res.status(404).json({

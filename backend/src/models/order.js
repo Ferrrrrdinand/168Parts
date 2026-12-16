@@ -39,10 +39,32 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.TEXT,
       allowNull: true
     },
+    subtotal: {
+      type: DataTypes.DOUBLE,
+      allowNull: true,
+      defaultValue: 0
+    },
+    promoCode: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+      field: 'promo_code'
+    },
+    discountAmount: {
+      type: DataTypes.DOUBLE,
+      allowNull: true,
+      defaultValue: 0,
+      field: 'discount_amount'
+    },
     totalAmount: {
       type: DataTypes.DOUBLE,
       allowNull: false,
       field: 'total_amount'
+    },
+    earnedPoints: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: 0,
+      field: 'earned_points'
     },
     status: {
       type: DataTypes.STRING(50),

@@ -85,7 +85,10 @@ class ShopeeImporter {
       originalPrice = Math.round(price * 1.25);
     }
 
-    const discountPercent = Math.max(0, Math.round(((originalPrice - price) / originalPrice) * 100));
+    // BUGFIX: price = 0 => originalPrice = 0 => (0-0)/0 = NaN yang tersimpan ke DB.
+    const discountPercent = originalPrice > 0
+      ? Math.max(0, Math.round(((originalPrice - price) / originalPrice) * 100))
+      : 0;
 
     // Handle foto
     let image = null;
@@ -199,7 +202,14 @@ class ShopeeImporter {
 
     if (replaceExisting && dbManager.isConnected) {
       try {
-        await dbManager.run('DELETE FROM products');
+        // BUGFIX: dbManager.run() adalah wrapper khusus SQLite; pakai query() yang
+        // bekerja di semua dialect (dan Supabase SDK bila pool SQL tidak tersedia).
+        if (dbManager.supabaseClient && !dbManager.pgPool && !dbManager.sqliteDb && !dbManager.mysqlPool) {
+          const { error } = await dbManager.supabaseClient.from('products').delete().neq('id', '');
+          if (error) throw error;
+        } else {
+          await dbManager.query('DELETE FROM products');
+        }
         console.log('🗑️ [Importer] Mengosongkan data produk lama sesuai opsi replace.');
       } catch (e) {
         console.warn('⚠️ [Importer] Gagal mengosongkan tabel:', e.message);
@@ -208,27 +218,62 @@ class ShopeeImporter {
 
     let insertedCount = 0;
 
-    for (const p of products) {
+    // BUGFIX: implementasi lama hanya menulis ke SQLite (dbManager.run => sqliteDb),
+    // jadi saat DB_TYPE=supabase/postgres mysql, impor "sukses" tapi 0 produk masuk DB.
+    const useSupabaseSdk = dbManager.isConnected && dbManager.supabaseClient && !dbManager.pgPool;
+    const useSql = dbManager.isConnected && (dbManager.pgPool || dbManager.mysqlPool || dbManager.sqliteDb);
+
+    if (useSupabaseSdk) {
       try {
-        if (dbManager.isConnected && dbManager.sqliteDb) {
-          const sql = `
-            INSERT INTO products (
-              id, name, slug, category, price, original_price, discount_percent,
-              rating, sold_count, stock, location, shop_name, shop_type,
-              icon, image, bg_pattern, is_flash_sale, flash_sale_sold, description, specs
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(id) DO UPDATE SET
-              name = excluded.name,
-              price = excluded.price,
-              original_price = excluded.original_price,
-              stock = excluded.stock,
-              image = excluded.image,
-              description = excluded.description,
-              specs = excluded.specs,
-              shop_name = excluded.shop_name,
-              location = excluded.location;
-          `;
-          await dbManager.run(sql, [
+        const rows = products.map(p => ({
+          id: p.id,
+          name: p.name,
+          slug: p.slug,
+          category: p.category,
+          price: p.price,
+          original_price: p.originalPrice,
+          discount_percent: p.discountPercent,
+          rating: p.rating,
+          sold_count: p.soldCount,
+          stock: p.stock,
+          location: p.location,
+          shop_name: p.shopName,
+          shop_type: p.shopType,
+          icon: p.icon,
+          image: p.image,
+          bg_pattern: p.bgPattern,
+          is_flash_sale: Boolean(p.isFlashSale),
+          flash_sale_sold: p.flashSaleSold,
+          description: p.description,
+          specs: p.specs
+        }));
+        const { error } = await dbManager.supabaseClient.from('products').upsert(rows);
+        if (error) throw error;
+        insertedCount = rows.length;
+      } catch (err) {
+        console.error('❌ [Importer] Gagal upsert via Supabase SDK:', err.message);
+      }
+    } else if (useSql) {
+      const sql = `
+        INSERT INTO products (
+          id, name, slug, category, price, original_price, discount_percent,
+          rating, sold_count, stock, location, shop_name, shop_type,
+          icon, image, bg_pattern, is_flash_sale, flash_sale_sold, description, specs
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+          name = excluded.name,
+          price = excluded.price,
+          original_price = excluded.original_price,
+          stock = excluded.stock,
+          image = excluded.image,
+          description = excluded.description,
+          specs = excluded.specs,
+          shop_name = excluded.shop_name,
+          location = excluded.location
+      `;
+      for (const p of products) {
+        try {
+          await dbManager.query(sql, [
             p.id,
             p.name,
             p.slug,
@@ -251,10 +296,12 @@ class ShopeeImporter {
             JSON.stringify(p.specs)
           ]);
           insertedCount++;
+        } catch (err) {
+          console.error(`❌ [Importer] Gagal simpan ${p.id}:`, err.message);
         }
-      } catch (err) {
-        console.error(`❌ [Importer] Gagal simpan ${p.id}:`, err.message);
       }
+    } else {
+      console.warn('⚠️ [Importer] Tidak ada koneksi database aktif — produk hanya disimpan ke db.json.');
     }
 
     return {

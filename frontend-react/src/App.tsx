@@ -194,6 +194,7 @@ export function App() {
       const token = localStorage.getItem('pasarin_react_token');
       const payload = {
         ...orderData,
+        promoCode: appliedPromo?.code || null,
         items: cart.map(it => ({
           productId: it.product.id,
           name: it.product.name,

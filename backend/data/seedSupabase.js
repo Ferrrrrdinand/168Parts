@@ -25,7 +25,8 @@ async function seed() {
   const databaseUrl = process.env.DATABASE_URL || process.env.SUPABASE_DB_URL;
 
   // 1. Coba lewat PostgreSQL Connection Pool jika ada
-  if (databaseUrl) {
+  // BUGFIX: jangan coba koneksi kalau DATABASE_URL masih nilai placeholder .env.example
+  if (databaseUrl && !databaseUrl.includes('[YOUR-PASSWORD]') && !databaseUrl.includes('[YOUR-PROJECT-ID]')) {
     try {
       console.log('🔗 Mencoba koneksi langsung via DATABASE_URL (pg)...');
       const { Pool } = require('pg');

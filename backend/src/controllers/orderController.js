@@ -10,26 +10,77 @@ exports.checkout = async (req, res) => {
       shippingAddress,
       paymentMethod = 'GoPay',
       notes = '',
+<<<<<<< Updated upstream
       promoCode = null,
       discountAmount = 0,
       redeemedPoints = 0
+=======
+      items: bodyItems,
+      totalAmount: bodyTotal,
+      promoCode,
+      promoDiscount
+>>>>>>> Stashed changes
     } = req.body;
 
-    if (!shippingAddress || !shippingAddress.trim()) {
+    if (!shippingAddress || !String(shippingAddress).trim()) {
       return res.status(400).json({
         success: false,
         message: 'Alamat pengiriman wajib diisi!'
       });
     }
 
+<<<<<<< Updated upstream
     const cartItems = await cartModel.getCart(userId);
     if (!cartItems || cartItems.length === 0) {
+=======
+    const db = storage.read();
+    if (!db.carts) db.carts = {};
+    const userCart = db.carts[userId] || [];
+
+    // BUGFIX: frontend React menyimpan keranjang di localStorage dan mengirim
+    // `items` pada body request. Versi lama hanya membaca cart server-side
+    // (db.json) sehingga checkout selalu gagal "keranjang kosong".
+    let items = [];
+    if (Array.isArray(bodyItems) && bodyItems.length > 0) {
+      items = bodyItems.map(it => {
+        const pid = it.productId || it.id;
+        const p = db.products.find(x => x.id === pid);
+        const price = Number(it.price !== undefined && it.price !== null ? it.price : (p ? p.price : 0)) || 0;
+        const quantity = Math.max(1, parseInt(it.quantity, 10) || 1);
+        return {
+          id: pid,
+          name: it.name || (p ? p.name : 'Produk'),
+          price,
+          quantity,
+          icon: (p && p.icon) || it.icon || 'bag',
+          image: (p && p.image) || it.image || null,
+          itemTotal: price * quantity
+        };
+      });
+    } else if (userCart.length > 0) {
+      items = userCart.map(it => {
+        const p = db.products.find(x => x.id === it.productId);
+        return {
+          id: p ? p.id : it.productId,
+          name: p ? p.name : 'Produk',
+          price: p ? p.price : 0,
+          quantity: it.quantity,
+          icon: p ? p.icon : 'bag',
+          image: p ? p.image : null,
+          itemTotal: (p ? p.price : 0) * it.quantity
+        };
+      });
+    }
+
+    if (items.length === 0) {
+>>>>>>> Stashed changes
       return res.status(400).json({
         success: false,
         message: 'Keranjang belanja Anda masih kosong.'
       });
     }
 
+<<<<<<< Updated upstream
     const items = cartItems.map(it => ({
       id: it.productId,
       name: it.name,
@@ -55,15 +106,49 @@ exports.checkout = async (req, res) => {
     // Total bayar akhir setelah potongan voucher dan koin/poin
     const totalAmount = Math.max(0, billBeforePoints - pointsToUse);
     // Dapatkan poin baru dari nilai rupiah yang dibayarkan (1 Poin tiap Rp1.000)
+=======
+    const subtotal = items.reduce((sum, it) => sum + it.itemTotal, 0);
+
+    // Terapkan potongan promo (validasi ulang di server, jangan percaya angka client)
+    let discountAmount = 0;
+    let appliedPromo = null;
+    if (promoCode && String(promoCode).trim()) {
+      const promoModel = require('../models/promoModel');
+      const promo = await promoModel.findByCode(String(promoCode).trim());
+      if (promo && promo.isActive) {
+        const okQuota = !(promo.quota > 0 && promo.usedCount >= promo.quota);
+        const okMin = subtotal >= (promo.minSpend || 0);
+        if (okQuota && okMin) {
+          discountAmount = promo.discountType === 'percent'
+            ? Math.round(subtotal * (promo.discountValue / 100))
+            : Math.min(subtotal, promo.discountValue);
+          if (promo.maxDiscount) discountAmount = Math.min(discountAmount, promo.maxDiscount);
+          appliedPromo = promo.code;
+          await promoModel.incrementUsage(promo.code);
+        }
+      }
+    }
+
+    const clientTotal = Number(bodyTotal);
+    // Total final: pakai perhitungan server, hormati angka client hanya bila konsisten
+    const totalAmount = Math.max(0, subtotal - discountAmount);
+    if (Number.isFinite(clientTotal) && Math.abs(clientTotal - totalAmount) > 1000) {
+      console.warn(`⚠️ [Checkout] Mismatch total client (${clientTotal}) vs server (${totalAmount}) — memakai nilai server.`);
+    }
+
+>>>>>>> Stashed changes
     const earnedPoints = Math.floor(totalAmount / 1000);
 
     const newOrder = await orderModel.create({
       id: 'ORD-' + Date.now().toString(36).toUpperCase(),
       userId,
       items,
-      shippingAddress: shippingAddress.trim(),
+      shippingAddress: String(shippingAddress).trim(),
       paymentMethod,
-      notes: notes.trim(),
+      notes: String(notes || '').trim(),
+      subtotal,
+      promoCode: appliedPromo,
+      discountAmount,
       totalAmount,
       subtotal,
       promoCode,
@@ -73,9 +158,29 @@ exports.checkout = async (req, res) => {
       status: 'Sedang Diproses'
     });
 
+<<<<<<< Updated upstream
     // 1. Kurangi poin jika ada penukaran poin saat checkout (1 Poin = Rp1)
     if (pointsToUse > 0) {
       await userModel.deductPoints(userId, pointsToUse);
+=======
+    try {
+      await Order.create({
+        id: newOrder.id,
+        userId: newOrder.userId,
+        items: newOrder.items,
+        shippingAddress: newOrder.shippingAddress,
+        paymentMethod: newOrder.paymentMethod,
+        notes: newOrder.notes,
+        subtotal: newOrder.subtotal,
+        promoCode: newOrder.promoCode,
+        discountAmount: newOrder.discountAmount,
+        totalAmount: newOrder.totalAmount,
+        earnedPoints: newOrder.earnedPoints,
+        status: newOrder.status
+      });
+    } catch (e) {
+      console.warn('Sequelize Order create warning:', e.message);
+>>>>>>> Stashed changes
     }
 
     // 2. Tambahkan poin baru yang diperoleh dari transaksi belanja (1 Poin / Rp1.000)

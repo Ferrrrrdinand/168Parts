@@ -11,6 +11,37 @@ const API_BASE = (() => {
   return '/api';
 })();
 
+/**
+ * BUGFIX: sebagian besar fungsi admin (createPromo, updateBanners, fetchAllOrders, dst.)
+ * dipanggil TANPA header Authorization padahal endpoint-nya dilindungi requireAdmin/requireAuth,
+ * sehingga selalu berbalas 401 "Akses ditolak". Token sekarang dilampirkan otomatis.
+ */
+export function getToken(): string | null {
+  if (typeof localStorage === 'undefined') return null;
+  return localStorage.getItem('pasarin_react_token') || localStorage.getItem('pasarin_token') || null;
+}
+
+function authHeaders(token?: string | null): Record<string, string> {
+  const t = token !== undefined ? token : getToken();
+  return t ? { Authorization: `Bearer ${t}` } : {};
+}
+
+async function postJson(url: string, body?: any, token?: string | null, method = 'POST') {
+  const res = await fetch(url, {
+    method,
+    headers: {
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...authHeaders(token)
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined
+  });
+  try {
+    return await res.json();
+  } catch {
+    return { success: false, message: `Respons server tidak valid (HTTP ${res.status}).` };
+  }
+}
+
 export async function fetchProducts(query = ''): Promise<Product[]> {
   try {
     const url = query ? `${API_BASE}/products${query}` : `${API_BASE}/products`;
@@ -27,49 +58,19 @@ export async function fetchProducts(query = ''): Promise<Product[]> {
 }
 
 export async function createProduct(payload: Partial<Product>, token?: string): Promise<any> {
-  const res = await fetch(`${API_BASE}/products`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {})
-    },
-    body: JSON.stringify(payload)
-  });
-  return await res.json();
+  return await postJson(`${API_BASE}/products`, payload, token);
 }
 
 export async function updateProduct(id: string, payload: Partial<Product>, token?: string): Promise<any> {
-  const res = await fetch(`${API_BASE}/products/${id}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {})
-    },
-    body: JSON.stringify(payload)
-  });
-  return await res.json();
+  return await postJson(`${API_BASE}/products/${id}`, payload, token, 'PUT');
 }
 
 export async function deleteProduct(id: string, token?: string): Promise<any> {
-  const res = await fetch(`${API_BASE}/products/${id}`, {
-    method: 'DELETE',
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {})
-    }
-  });
-  return await res.json();
+  return await postJson(`${API_BASE}/products/${id}`, undefined, token, 'DELETE');
 }
 
 export async function importShopeeProducts(payload: any, token?: string): Promise<any> {
-  const res = await fetch(`${API_BASE}/products/import-shopee`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {})
-    },
-    body: JSON.stringify(payload)
-  });
-  return await res.json();
+  return await postJson(`${API_BASE}/products/import-shopee`, payload, token);
 }
 
 export async function fetchBanners(): Promise<BannerConfig | null> {
@@ -83,17 +84,11 @@ export async function fetchBanners(): Promise<BannerConfig | null> {
 }
 
 export async function updateBanners(banners: BannerConfig): Promise<any> {
-  const res = await fetch(`${API_BASE}/banners`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(banners)
-  });
-  return await res.json();
+  return await postJson(`${API_BASE}/banners`, banners, undefined, 'PUT');
 }
 
 export async function resetBanners(): Promise<any> {
-  const res = await fetch(`${API_BASE}/banners/reset`, { method: 'POST' });
-  return await res.json();
+  return await postJson(`${API_BASE}/banners/reset`);
 }
 
 export async function fetchActivePromos(): Promise<Promo[]> {
@@ -111,7 +106,7 @@ export async function fetchActivePromos(): Promise<Promo[]> {
 
 export async function fetchAllPromos(): Promise<Promo[]> {
   try {
-    const res = await fetch(`${API_BASE}/promos/all`);
+    const res = await fetch(`${API_BASE}/promos/all`, { headers: authHeaders() });
     const data = await res.json();
     return data.success && data.data ? data.data : [];
   } catch (e) {
@@ -120,51 +115,34 @@ export async function fetchAllPromos(): Promise<Promo[]> {
 }
 
 export async function validatePromo(code: string, amount: number): Promise<any> {
-  const res = await fetch(`${API_BASE}/promos/validate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ code, totalAmount: amount })
+  // Backend membaca field `subtotal`; `totalAmount` ikut dikirim utk kompatibilitas.
+  return await postJson(`${API_BASE}/promos/validate`, {
+    code,
+    subtotal: amount,
+    totalAmount: amount
   });
-  return await res.json();
 }
 
 export async function createPromo(payload: any): Promise<any> {
-  const res = await fetch(`${API_BASE}/promos`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  return await res.json();
+  return await postJson(`${API_BASE}/promos`, payload);
 }
 
 export async function updatePromo(code: string, payload: any): Promise<any> {
-  const res = await fetch(`${API_BASE}/promos/${code}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-  return await res.json();
+  return await postJson(`${API_BASE}/promos/${code}`, payload, undefined, 'PUT');
 }
 
 export async function togglePromoStatus(code: string, isActive: boolean): Promise<any> {
-  const res = await fetch(`${API_BASE}/promos/${code}/status`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ is_active: isActive })
-  });
-  return await res.json();
+  // Backend menerima `isActive` maupun `is_active`; kirim keduanya.
+  return await postJson(`${API_BASE}/promos/${code}/status`, { isActive, is_active: isActive }, undefined, 'PUT');
 }
 
 export async function deletePromo(code: string): Promise<any> {
-  const res = await fetch(`${API_BASE}/promos/${code}`, {
-    method: 'DELETE'
-  });
-  return await res.json();
+  return await postJson(`${API_BASE}/promos/${code}`, undefined, undefined, 'DELETE');
 }
 
 export async function fetchAllOrders(): Promise<Order[]> {
   try {
-    const res = await fetch(`${API_BASE}/orders/all`);
+    const res = await fetch(`${API_BASE}/orders/all`, { headers: authHeaders() });
     const data = await res.json();
     return data.success && data.data ? data.data : [];
   } catch (e) {
@@ -173,12 +151,7 @@ export async function fetchAllOrders(): Promise<Order[]> {
 }
 
 export async function updateOrderStatus(id: string, status: string): Promise<any> {
-  const res = await fetch(`${API_BASE}/orders/${id}/status`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status })
-  });
-  return await res.json();
+  return await postJson(`${API_BASE}/orders/${id}/status`, { status }, undefined, 'PUT');
 }
 
 export function formatRupiah(num: number): string {

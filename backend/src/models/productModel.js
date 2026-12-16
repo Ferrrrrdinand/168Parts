@@ -53,14 +53,19 @@ class ProductModel {
   // CREATE: Tambah Produk Baru ke Database Lokal (CRUD - C)
   async create(data) {
     const id = data.id || 'prod-' + Date.now();
-    const slug = data.slug || data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    // BUGFIX: data.name undefined => TypeError .toLowerCase() (500 saat import/CREATE)
+    const cleanName = String(data.name || '').trim();
+    const slug = data.slug || cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || id;
     const price = Number(data.price) || 0;
     const originalPrice = data.originalPrice ? Number(data.originalPrice) : (price * 1.25);
-    const discountPercent = data.discountPercent !== undefined ? Number(data.discountPercent) : Math.round(((originalPrice - price) / originalPrice) * 100);
+    // BUGFIX: originalPrice = 0 => pembagian nol menghasilkan NaN yang ikut tersimpan ke DB
+    const discountPercent = data.discountPercent !== undefined
+      ? Number(data.discountPercent)
+      : (originalPrice > 0 ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0);
 
     const productPayload = {
       id,
-      name: data.name.trim(),
+      name: cleanName,
       slug,
       category: data.category || 'Elektronik',
       price,

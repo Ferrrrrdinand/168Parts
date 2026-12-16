@@ -5,6 +5,7 @@ const config = require('./config/config');
 const dbManager = require('./config/database');
 const userModel = require('./models/userModel');
 
+<<<<<<< Updated upstream
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
 const cartRoutes = require('./routes/cartRoutes');
@@ -13,6 +14,22 @@ const promoRoutes = require('./routes/promoRoutes');
 const bannerRoutes = require('./routes/bannerRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+=======
+// BUGFIX: routes => controllers => models => config/sequelize.js.
+// Dulu route di-require SEBELUM dbManager.init(), jadi engine Sequelize selalu
+// diambil dari env DB_TYPE dan tidak pernah ikut engine hasil negosiasi runtime.
+// Route sekarang dimuat lazy setelah database siap (lihat bootstrap() di bawah).
+let authRoutes, productRoutes, cartRoutes, orderRoutes, promoRoutes, bannerRoutes;
+
+function loadRoutes() {
+  authRoutes = require('./routes/authRoutes');
+  productRoutes = require('./routes/productRoutes');
+  cartRoutes = require('./routes/cartRoutes');
+  orderRoutes = require('./routes/orderRoutes');
+  promoRoutes = require('./routes/promoRoutes');
+  bannerRoutes = require('./routes/bannerRoutes');
+}
+>>>>>>> Stashed changes
 
 const app = express();
 
@@ -33,6 +50,7 @@ app.use((req, res, next) => {
   next();
 });
 
+<<<<<<< Updated upstream
 // API Routes - Dukung baik prefix /api maupun langsung (untuk kompatibilitas Vercel Serverless Function & Standalone)
 app.use(['/api/auth', '/auth'], authRoutes);
 app.use(['/api/products', '/products'], productRoutes);
@@ -42,6 +60,9 @@ app.use(['/api/promos', '/promos'], promoRoutes);
 app.use(['/api/banners', '/banners'], bannerRoutes);
 app.use(['/api/chats', '/chats'], chatRoutes);
 app.use(['/api/notifications', '/notifications'], notificationRoutes);
+=======
+// API Routes (dimounting setelah database selesai dinegosiasi)
+>>>>>>> Stashed changes
 
 // Health check endpoint dengan pengujian koneksi database Supabase nyata
 app.get(['/api/health', '/health', '/api/health/db', '/health/db'], async (req, res) => {
@@ -128,4 +149,62 @@ if (require.main === module) {
   });
 }
 
+<<<<<<< Updated upstream
 module.exports = app;
+=======
+// Start Server & Database
+const PORT = config.port;
+
+function mountApiRoutes() {
+  loadRoutes();
+  app.use('/api/auth', authRoutes);
+  app.use('/api/products', productRoutes);
+  app.use('/api/cart', cartRoutes);
+  app.use('/api/orders', orderRoutes);
+  app.use('/api/promos', promoRoutes);
+  app.use('/api/banners', bannerRoutes);
+}
+
+// Bootstrap: negosiasikan DB dulu, mount route, baru buka port.
+// Urutan ini penting supaya tidak ada jendela request masuk saat API belum terpasang.
+async function bootstrap() {
+  await dbManager.init();
+  mountApiRoutes();
+
+  const server = app.listen(PORT, () => {
+    console.log('====================================================');
+    console.log(`🚀 Pasarin Backend Server berjalan di port ${PORT}`);
+    console.log(`🌐 Website Frontend: http://localhost:${PORT}`);
+    console.log(`🔐 Halaman Login:    http://localhost:${PORT}/login.html`);
+    console.log(`📡 API Base URL:     http://localhost:${PORT}/api`);
+    console.log(`🗄️  Engine database : ${dbManager.dbType}`);
+    console.log('====================================================');
+  });
+
+  // BUGFIX: tanpa handler ini, tabrakan port (EADDRINUSE) membuat proses mati diam-diam
+  // padahal log sudah mencetak "Server berjalan". Sekarang pesan error jelas + cara ubah port.
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`❌ Port ${PORT} sudah dipakai proses lain (EADDRINUSE).`);
+      console.error(`   Ganti port lewat .env, contoh:  PORT=3100 npm run dev`);
+    } else {
+      console.error('❌ Gagal menjalankan server:', err.message);
+    }
+    process.exit(1);
+  });
+
+  // Matikan dengan rapi (SIGINT/SIGTERM) agar koneksi database ikut ditutup
+  const shutdown = (signal) => {
+    console.log(`\n🛑 Menerima ${signal}, menutup server...`);
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 3000).unref();
+  };
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
+
+bootstrap().catch((err) => {
+  console.error('❌ Gagal bootstrapping server:', err && err.stack ? err.stack : err);
+  process.exit(1);
+});
+>>>>>>> Stashed changes

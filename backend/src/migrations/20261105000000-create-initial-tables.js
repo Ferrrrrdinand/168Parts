@@ -36,11 +36,11 @@ module.exports = {
       },
       created_at: {
         type: Sequelize.DATE,
-        defaultValue: Sequelize.fn('NOW')
+        defaultValue: Sequelize.NOW
       },
       updated_at: {
         type: Sequelize.DATE,
-        defaultValue: Sequelize.fn('NOW')
+        defaultValue: Sequelize.NOW
       }
     });
 
@@ -112,8 +112,10 @@ module.exports = {
         defaultValue: '#f8fafc'
       },
       is_flash_sale: {
-        type: Sequelize.INTEGER,
-        defaultValue: 0
+        // BOOLEAN agar konsisten dengan supabase_schema.sql (Postgres BOOLEAN).
+        // SQLite memetakan ke TINYINT(1) sehingga tetap kompatibel 0/1.
+        type: Sequelize.BOOLEAN,
+        defaultValue: false
       },
       flash_sale_sold: {
         type: Sequelize.INTEGER,
@@ -129,11 +131,11 @@ module.exports = {
       },
       created_at: {
         type: Sequelize.DATE,
-        defaultValue: Sequelize.fn('NOW')
+        defaultValue: Sequelize.NOW
       },
       updated_at: {
         type: Sequelize.DATE,
-        defaultValue: Sequelize.fn('NOW')
+        defaultValue: Sequelize.NOW
       }
     });
 
@@ -181,16 +183,16 @@ module.exports = {
         defaultValue: 'diskon'
       },
       is_active: {
-        type: Sequelize.INTEGER,
-        defaultValue: 1
+        type: Sequelize.BOOLEAN,
+        defaultValue: true
       },
       created_at: {
         type: Sequelize.DATE,
-        defaultValue: Sequelize.fn('NOW')
+        defaultValue: Sequelize.NOW
       },
       updated_at: {
         type: Sequelize.DATE,
-        defaultValue: Sequelize.fn('NOW')
+        defaultValue: Sequelize.NOW
       }
     });
 
@@ -221,9 +223,25 @@ module.exports = {
         type: Sequelize.TEXT,
         allowNull: true
       },
+      subtotal: {
+        type: Sequelize.DOUBLE,
+        defaultValue: 0
+      },
+      promo_code: {
+        type: Sequelize.STRING(64),
+        allowNull: true
+      },
+      discount_amount: {
+        type: Sequelize.DOUBLE,
+        defaultValue: 0
+      },
       total_amount: {
         type: Sequelize.DOUBLE,
         allowNull: false
+      },
+      earned_points: {
+        type: Sequelize.INTEGER,
+        defaultValue: 0
       },
       status: {
         type: Sequelize.STRING(50),
@@ -231,11 +249,11 @@ module.exports = {
       },
       created_at: {
         type: Sequelize.DATE,
-        defaultValue: Sequelize.fn('NOW')
+        defaultValue: Sequelize.NOW
       },
       updated_at: {
         type: Sequelize.DATE,
-        defaultValue: Sequelize.fn('NOW')
+        defaultValue: Sequelize.NOW
       }
     });
 
@@ -252,11 +270,11 @@ module.exports = {
       },
       created_at: {
         type: Sequelize.DATE,
-        defaultValue: Sequelize.fn('NOW')
+        defaultValue: Sequelize.NOW
       },
       updated_at: {
         type: Sequelize.DATE,
-        defaultValue: Sequelize.fn('NOW')
+        defaultValue: Sequelize.NOW
       }
     });
   },

@@ -1,60 +1,53 @@
-# 168Parts - Modern Marketplace Platform
+# 168 Parts — Marketplace & Katalog Resmi Sparepart HP Surabaya
 
-Platform e-commerce modern dengan arsitektur modular, RESTful API backend Node.js & Express, dukungan multi-database (**Supabase Cloud PostgreSQL**, **SQLite Lokal**, dan **MySQL**), sistem autentikasi (Login & Register), keranjang belanja realtime, manajemen promo & voucher, serta antarmuka interaktif yang responsif.
+Platform e-commerce sparepart HP dengan arsitektur modular: REST API Node.js + Express, tiga opsi database (**Supabase Cloud PostgreSQL**, **SQLite lokal**, **MySQL**), autentikasi JWT, keranjang belanja, promo/voucher, pesanan, chat pembeli–admin, notifikasi, dan sistem konsinyasi.
 
 ---
 
-## ⚡ Panduan Menghubungkan ke Supabase (Cloud Database)
+## Tumpukan Teknologi
 
-Aplikasi ini sudah siap dihubungkan langsung ke database cloud **Supabase**:
+| Lapisan | Teknologi |
+| --- | --- |
+| Backend | Node.js + Express, Sequelize (migrasi + seeder), JWT, multer |
+| Database | Supabase (PostgreSQL), SQLite (`sqlite3`), MySQL (`mysql2`) — dipilih via `DB_TYPE` |
+| Frontend klasik | HTML + CSS + JavaScript modular di `frontend/` (tanpa build step) |
+| Frontend React | React + TypeScript + Vite + Tailwind di `frontend-react/` |
+| Deploy | Vercel (serverless `api/index.js` + static `frontend/`) |
 
-### 1. Buat Project di Supabase
-1. Masuk ke [Supabase Dashboard](https://supabase.com/dashboard) dan buat project baru.
-2. Tunggu beberapa saat hingga database project Anda siap.
+---
 
-### 2. Jalankan Skema Database di Supabase
-1. Di dashboard Supabase, buka menu **SQL Editor** di sidebar kiri.
-2. Buka file [`backend/data/supabase_schema.sql`](./backend/data/supabase_schema.sql) pada project ini, lalu salin seluruh kodenya.
-3. Paste ke dalam SQL Editor Supabase dan klik tombol **Run**.
-   - Ini akan otomatis membuat tabel `products`, `promos`, `users`, `orders`, `carts`, dan `banners`, lengkap dengan indeks, data awal produk, serta kebijakan akses (RLS).
+## Menghubungkan ke Supabase (Cloud Database)
 
-### 3. Konfigurasi File `.env`
-Buka file `.env` di root project, lalu isi kredensial Supabase Anda:
+### 1. Buat project di Supabase
+Masuk ke [Supabase Dashboard](https://supabase.com/dashboard) → **New project** → tunggu hingga database siap.
 
+### 2. Jalankan skema
+Buka **SQL Editor**, salin seluruh isi [`backend/data/supabase_schema.sql`](./backend/data/supabase_schema.sql), lalu **Run**. Skrip ini membuat tabel `products`, `promos`, `users`, `orders`, `carts`, `banners`, plus tabel chat/notifikasi/konsinyasi beserta indeks dan data awal.
+
+### 3. Isi `.env`
 ```env
-# Aktifkan mode Supabase
 DB_TYPE=supabase
-
-# Ambil dari menu Project Settings -> API di Supabase Dashboard:
-SUPABASE_URL=https://[YOUR-PROJECT-ID].supabase.co
-SUPABASE_KEY=[YOUR-SUPABASE-ANON-OR-SERVICE-KEY]
-
-# (Opsional) Connection String PostgreSQL Supabase:
-# Ambil dari menu Project Settings -> Database -> Connection String (URI):
-DATABASE_URL=postgresql://postgres:[YOUR-PASSWORD]@db.[YOUR-PROJECT-ID].supabase.co:5432/postgres
+SUPABASE_URL=https://[PROJECT-ID].supabase.co
+SUPABASE_KEY=[ANON-OR-SERVICE-KEY]
+DATABASE_URL=postgresql://postgres:[PASSWORD]@db.[PROJECT-ID].supabase.co:5432/postgres
 ```
 
-### 4. Seeding Data Otomatis ke Supabase
-Untuk memasukkan seluruh katalog produk awal dan kode promo ke Supabase Cloud, jalankan:
-
+### 4. Seed data
 ```bash
 npm run seed:supabase
 ```
 
 ---
 
-## 📦 Mode Database Lainnya
+## Mode Database Lain
 
-Aplikasi ini mendukung pergantian engine database secara mudah melalui file `.env`:
-
-### 1. SQLite Lokal (Default - Siap Pakai Tanpa Setup)
-Tidak memerlukan install server database. Langsung aktif dan menyimpan data ke file `backend/data/pasarin_local.db`:
+**SQLite (default, tanpa setup)** — data disimpan di `backend/data/pasarin_local.db`:
 ```env
 DB_TYPE=sqlite
 SQLITE_FILE=./backend/data/pasarin_local.db
 ```
 
-### 2. MySQL (Server Lokal seperti XAMPP / Laragon)
+**MySQL (XAMPP / Laragon)**:
 ```env
 DB_TYPE=mysql
 DB_HOST=127.0.0.1
@@ -64,97 +57,128 @@ DB_PASSWORD=
 DB_NAME=pasarin_db
 ```
 
+Setelah `.env` diubah, jalankan migrasi + seeder Sequelize:
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
 ---
 
-## 🚀 Cara Menjalankan Aplikasi
+## Menjalankan Aplikasi
 
-### 1. Install Dependensi
 ```bash
 npm install
+npm start          # server Express di :3000
 ```
 
-### 2. Jalankan Server Backend & Web
+| Halaman | URL |
+| --- | --- |
+| Marketplace | http://localhost:3000 |
+| Admin & Seller Centre | http://localhost:3000/admin.html |
+| Login / Register | http://localhost:3000/login.html |
+| REST API | http://localhost:3000/api |
+
+Frontend React (opsional, pengembangan terpisah):
 ```bash
-npm start
+cd frontend-react
+npm install
+npm run dev        # Vite dev server
+npm run build      # hasil ke frontend-react/dist
 ```
-*(Atau gunakan `npm run dev`)*
-
-Aplikasi dapat diakses di:
-- 🌐 **Halaman Utama Marketplace:** [http://localhost:3000](http://localhost:3000)
-- ⚙️ **Admin Dashboard & CRUD:** [http://localhost:3000/admin.html](http://localhost:3000/admin.html)
-- 🔐 **Halaman Login & Register:** [http://localhost:3000/login.html](http://localhost:3000/login.html)
-- 📡 **REST API Base URL:** [http://localhost:3000/api](http://localhost:3000/api)
 
 ---
 
-## 🔑 Akun Demo Siap Pakai
+## Akun Demo
 
-Tersedia tombol **Coba Cepat** di halaman [login.html](http://localhost:3000/login.html) untuk auto-fill:
+Tombol **Coba Cepat** di halaman login mengisi otomatis:
 
-1. **Akun Pembeli (Buyer):**
-   - **Email:** `demo@pasarin.com`
-   - **Password:** `demo123`
-2. **Akun Admin (Seller Centre):**
-   - **Email:** `admin@pasarin.com`
-   - **Password:** `admin123`
+| Peran | Email | Password |
+| --- | --- | --- |
+| Pembeli | `demo@pasarin.com` | `demo123` |
+| Admin | `admin@pasarin.com` | `admin123` |
 
 ---
 
-## ⚙️ Fitur Admin & Seller Centre (CRUD)
+## Fitur
 
-- Akses melalui [http://localhost:3000/admin.html](http://localhost:3000/admin.html) atau klik menu profil admin.
-- **Katalog Produk:** Tambah produk baru, edit harga/stok/detail, dan hapus produk.
-- **Promo & Voucher:** Tambah kode voucher, kelola kuota, diskon, dan aktifkan/nonaktifkan promo.
-- **Manajemen Pesanan:** Update status pengiriman pesanan pembeli.
-- **Pengaturan Banner:** Kostumisasi banner promosi dan banner flash sale di beranda.
+**Katalog & belanja**
+- Pencarian, filter kategori/harga/rating, detail produk, banner hero & flash sale.
+- Keranjang realtime, alamat pengiriman dengan pemilih lokasi Google Maps (`gmaps-picker.js`).
+- Checkout, kode promo/voucher dengan validasi kuota & diskon.
+- Multi-bahasa ringan (`i18n.js`) dan animasi UI (`animations.js`).
 
----
+**Akun & admin (Seller Centre)**
+- Registrasi/login JWT, profil pengguna, riwayat pesanan.
+- CRUD produk, promo, banner; pembaruan status pengiriman pesanan.
 
-## 📡 Daftar REST API Utama
-
-- `GET    /api/health`              : Cek status kesehatan server
-- `POST   /api/auth/register`       : Registrasi pengguna baru
-- `POST   /api/auth/login`          : Autentikasi dan penerbitan token JWT
-- `GET    /api/auth/me`             : Mengambil profil pengguna yang sedang login
-- `GET    /api/products`            : Daftar produk (filter kategori, harga, rating, search)
-- `GET    /api/products/:id`        : Detail produk spesifik
-- `POST   /api/products`            : Tambah produk baru (Admin/Seller)
-- `PUT    /api/products/:id`        : Perbarui data produk
-- `DELETE /api/products/:id`        : Hapus produk
-- `GET    /api/promos`              : Daftar promo aktif
-- `POST   /api/promos/validate`     : Validasi kode promo dan hitung potongan harga
-- `GET    /api/cart`                : Ambil item keranjang belanja
-- `POST   /api/cart`                : Tambah item ke keranjang
-- `POST   /api/orders/checkout`     : Proses checkout pesanan
+**Kolaborasi & operasional**
+- **Chat**: percakapan pembeli–admin (`chatController` + `chatbot.js`), tabel chat diinisialisasi oleh `backend/data/setupChatTables.js`.
+- **Notifikasi**: notifikasi dalam aplikasi (`notificationController`, `setupNotificationTables.js`).
+- **Konsinyasi**: alur penitipan barang penjual (`frontend/js/consignment.js`).
+- **Sensor & responsif**: penyesuaian UI perangkat (`sensor.js`, `responsive-sensor.css`).
 
 ---
 
-## 📁 Struktur Direktori
+## REST API Utama
+
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| GET | `/api/health` | Status server |
+| POST | `/api/auth/register` | Registrasi pengguna |
+| POST | `/api/auth/login` | Login, menerbitkan JWT |
+| GET | `/api/auth/me` | Profil dari token |
+| GET | `/api/products` | Daftar produk (filter kategori, harga, rating, search) |
+| GET | `/api/products/:id` | Detail produk |
+| POST/PUT/DELETE | `/api/products/:id?` | CRUD produk (admin) |
+| GET | `/api/promos` | Promo aktif |
+| POST | `/api/promos/validate` | Validasi kode promo |
+| GET/POST | `/api/cart` | Baca / tambah item keranjang |
+| POST | `/api/orders/checkout` | Proses checkout |
+| GET/POST | `/api/banners` | Banner promosi |
+| GET/POST | `/api/chat/*` | Percakapan pembeli–admin |
+| GET | `/api/notifications` | Notifikasi pengguna |
+
+Semua endpoint selain `health`, `auth`, dan katalog publik memerlukan header `Authorization: Bearer <token>`.
+
+---
+
+## Deploy ke Vercel
+
+`vercel.json` memetakan `/api/*` ke `api/index.js` (membungkus `backend/src/server.js`) dan menyajikan `frontend/` sebagai situs statis. `api/index.js` menginisialisasi koneksi database sekali per instance serverless dan membuat akun default secara non-blocking.
+
+Variabel lingkungan wajib di Vercel: `DB_TYPE=supabase`, `SUPABASE_URL`, `SUPABASE_KEY`, `DATABASE_URL`, `JWT_SECRET`.
+
+---
+
+## Struktur Direktori
 
 ```text
 168Parts/
-├── package.json              # Dependensi npm & script
-├── README.md                 # Dokumentasi proyek
+├── package.json              # Dependensi & script root
 ├── .env.example              # Template variabel lingkungan
+├── vercel.json               # Rewrite API + static frontend
+├── api/index.js              # Entry serverless Vercel
 ├── backend/
-│   ├── data/
-│   │   ├── seedProducts.js   # Data awal produk
-│   │   ├── supabase_schema.sql # Skema PostgreSQL untuk Supabase
-│   │   ├── seedSupabase.js   # Script seeder otomatis Supabase
-│   │   └── schema.sql        # Skema MySQL
+│   ├── data/                 # Skema, seeder, setup tabel chat/notifikasi
 │   └── src/
-│       ├── config/
-│       │   ├── database.js   # Manager multi-database (Supabase/SQLite/MySQL)
-│       │   └── config.js
-│       ├── controllers/      # Controller bisnis logic
-│       ├── middleware/       # Middleware autentikasi
-│       ├── models/           # Data models (Product, Promo, Storage)
-│       ├── routes/           # Router endpoints
-│       └── server.js         # Entry point server Express
-└── frontend/                 # Frontend SPA responsif
-    ├── index.html            # Halaman utama marketplace
-    ├── admin.html            # Dashboard admin & seller centre
-    ├── login.html            # Login & registrasi
-    ├── css/                  # Styling & responsiveness
-    └── js/                   # Logika antarmuka & client API
+│       ├── config/           # database.js (multi-engine), config.js
+│       ├── controllers/      # auth, product, promo, cart, order, banner, chat, notification
+│       ├── middleware/       # Autentikasi & otorisasi
+│       ├── migrations/       # Migrasi Sequelize
+│       ├── models/           # Sequelize + model query
+│       ├── routes/           # Router per domain
+│       ├── seeders/
+│       ├── utils/
+│       └── server.js         # Entry point Express
+├── frontend/                 # SPA klasik (index.html, admin.html, login.html, css/, js/)
+└── frontend-react/           # SPA React + TypeScript + Vite + Tailwind
 ```
+
+---
+
+## Catatan
+
+- Jangan commit `.env`, `backend/data/*.db`, atau kredensial Supabase.
+- `npm test` masih placeholder; verifikasi perubahan lewat `npm start` dan uji endpoint.
+- Skrip `frontend-react` dijalankan terpisah dari frontend klasik; keduanya memakai API yang sama.
