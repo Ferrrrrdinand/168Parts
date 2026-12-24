@@ -1632,23 +1632,53 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="f-prod-image">URL Gambar Produk</label>
-            <input type="url" id="f-prod-image" class="form-input" placeholder="https://..." oninput="document.getElementById('prod-img-preview').src = this.value || 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=200'">
-            <div style="display:flex; align-items:center; gap:12px; margin-top:8px;">
-              <img id="prod-img-preview" src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=200" alt="Preview" style="width:60px; height:60px; object-fit:cover; border-radius:6px; border:1px solid #e2e8f0;">
-              <span style="font-size:11.5px; color:#64748b;">Pratinjau gambar produk yang akan tampil di katalog</span>
+            <label class="form-label">Foto Utama Produk *</label>
+            <input type="hidden" id="f-prod-image">
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:12px 14px;">
+              <img id="prod-img-preview" src="images/product-placeholder.svg" alt="Preview" style="width:74px; height:74px; object-fit:cover; border-radius:8px; border:1px solid #e2e8f0; background:#fff;">
+              <div style="flex:1; min-width:200px;">
+                <input type="file" id="f-prod-image-file" accept="image/*" style="display:none;" onchange="AdminApp.handleProductImageUpload(this)">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                  <button type="button" class="btn-primary" style="padding:7px 14px; font-size:12.5px;" onclick="document.getElementById('f-prod-image-file').click()">
+                    📤 Upload Foto dari Perangkat
+                  </button>
+                  <button type="button" class="btn-secondary" style="padding:7px 12px; font-size:12px;" onclick="AdminApp.clearProductImage()">
+                    Hapus Foto
+                  </button>
+                </div>
+                <span id="prod-img-status" style="font-size:11.5px; color:#64748b; display:block;">Format JPG/PNG/WebP, otomatis dikompres agar ringan di website</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-prod-description">Deskripsi Produk</label>
+            <textarea id="f-prod-description" class="form-input" rows="4" placeholder="Tuliskan spesifikasi lengkap, kompatibilitas tipe HP, kelengkapan, dan ketentuan garansi produk..." style="resize:vertical; min-height:88px; line-height:1.45;"></textarea>
+          </div>
+
+          <div class="form-group" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+              <div>
+                <label class="form-label" style="margin:0;">Varian Produk <small style="color:#64748b; font-weight:normal;">(Opsional — warna, ukuran, tipe, beserta foto varian)</small></label>
+              </div>
+              <button type="button" class="btn-secondary" style="padding:6px 12px; font-size:12px; font-weight:700; color:#ee4d2d; border-color:#fecdd3; background:#fff5f1;" onclick="AdminApp.addVariantRow()">
+                + Tambah Varian
+              </button>
+            </div>
+            <div id="prod-variants-list" style="display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:11.5px; color:#94a3b8;">Belum ada varian. Klik "+ Tambah Varian" jika produk memiliki pilihan jenis/warna.</div>
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label class="form-label" for="f-prod-shop">Nama Toko / Seller</label>
-              <input type="text" id="f-prod-shop" class="form-input" value="168 Parts Official">
+              <input type="text" id="f-prod-shop" class="form-input" value="168 Part">
             </div>
 
             <div class="form-group">
               <label class="form-label" for="f-prod-location">Lokasi Pengiriman</label>
-              <input type="text" id="f-prod-location" class="form-input" value="Jakarta Barat">
+              <input type="text" id="f-prod-location" class="form-input" value="Kota Surabaya">
             </div>
           </div>
 
@@ -1887,6 +1917,6 @@
 
   <script src="js/api.js?v=3.0"></script>
   <script src="js/consignment.js?v=3.7"></script>
-  <script src="js/admin.js?v=3.7"></script>
+  <script src="js/admin.js?v=3.8"></script>
 </body>
 </html>

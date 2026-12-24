@@ -1250,6 +1250,139 @@ const AdminApp = {
     }
   },
 
+  compressImageFile(file, maxDim = 800, quality = 0.82, onDone) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        onDone(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  },
+
+  handleProductImageUpload(fileInput) {
+    const file = fileInput?.files?.[0];
+    if (!file) return;
+    this.compressImageFile(file, 850, 0.84, (dataUrl) => {
+      const hidden = document.getElementById('f-prod-image');
+      const prev = document.getElementById('prod-img-preview');
+      const status = document.getElementById('prod-img-status');
+      if (hidden) hidden.value = dataUrl;
+      if (prev) prev.src = dataUrl;
+      if (status) status.textContent = `✓ Foto "${file.name}" siap disimpan`;
+      this.showToast('✓ Foto produk berhasil diupload!');
+    });
+  },
+
+  clearProductImage() {
+    const hidden = document.getElementById('f-prod-image');
+    const prev = document.getElementById('prod-img-preview');
+    const fileInput = document.getElementById('f-prod-image-file');
+    const status = document.getElementById('prod-img-status');
+    if (hidden) hidden.value = '';
+    if (prev) prev.src = 'images/product-placeholder.svg';
+    if (fileInput) fileInput.value = '';
+    if (status) status.textContent = 'Foto dihapus. Klik "Upload Foto dari Perangkat" untuk memilih foto baru.';
+  },
+
+  renderVariantsEditor(variants = []) {
+    const container = document.getElementById('prod-variants-list');
+    if (!container) return;
+    container.innerHTML = '';
+    if (!Array.isArray(variants) || variants.length === 0) {
+      container.innerHTML = '<div class="var-empty-hint" style="font-size:11.5px; color:#94a3b8;">Belum ada varian. Klik "+ Tambah Varian" jika produk memiliki pilihan jenis/warna.</div>';
+      return;
+    }
+    variants.forEach(v => this.addVariantRow(v));
+  },
+
+  addVariantRow(v = {}) {
+    const container = document.getElementById('prod-variants-list');
+    if (!container) return;
+    const hint = container.querySelector('.var-empty-hint');
+    if (hint) hint.remove();
+
+    const row = document.createElement('div');
+    row.className = 'prod-variant-row';
+    row.style.cssText = 'display:grid; grid-template-columns:52px 1.4fr 110px 85px auto; gap:8px; align-items:center; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:8px;';
+    const imgSrc = v.image || 'images/product-placeholder.svg';
+    row.innerHTML = `
+      <div style="position:relative; width:48px; height:48px;">
+        <img class="var-img-prev" src="${imgSrc}" alt="Varian" style="width:48px; height:48px; object-fit:cover; border-radius:6px; border:1px solid #cbd5e1; cursor:pointer;" title="Klik untuk upload foto varian" onclick="this.parentElement.querySelector('.var-img-file').click()">
+        <input type="hidden" class="var-img-val" value="${(v.image || '').replace(/"/g, '&quot;')}">
+        <input type="file" class="var-img-file" accept="image/*" style="display:none;" onchange="AdminApp.handleVariantImageUpload(this)">
+      </div>
+      <div>
+        <input type="text" class="form-input var-name" placeholder="Nama varian (cth: Hitam / Ori)" value="${(v.name || '').replace(/"/g, '&quot;')}" style="padding:7px 9px; font-size:12.5px;">
+      </div>
+      <div>
+        <input type="number" class="form-input var-price" placeholder="Harga (Rp)" min="0" value="${v.price ?? ''}" style="padding:7px 9px; font-size:12.5px;">
+      </div>
+      <div>
+        <input type="number" class="form-input var-stock" placeholder="Stok" min="0" value="${v.stock ?? ''}" style="padding:7px 9px; font-size:12.5px;">
+      </div>
+      <div style="display:flex; gap:4px;">
+        <button type="button" class="btn-secondary" style="padding:6px 8px; font-size:11px;" title="Upload Foto Varian" onclick="this.closest('.prod-variant-row').querySelector('.var-img-file').click()">📷</button>
+        <button type="button" class="btn-secondary" style="padding:6px 8px; font-size:11px; color:#dc2626; border-color:#fecaca;" title="Hapus Varian" onclick="AdminApp.removeVariantRow(this)">✕</button>
+      </div>
+    `;
+    container.appendChild(row);
+  },
+
+  handleVariantImageUpload(fileInput) {
+    const file = fileInput?.files?.[0];
+    if (!file) return;
+    const row = fileInput.closest('.prod-variant-row');
+    this.compressImageFile(file, 600, 0.82, (dataUrl) => {
+      if (!row) return;
+      const val = row.querySelector('.var-img-val');
+      const prev = row.querySelector('.var-img-prev');
+      if (val) val.value = dataUrl;
+      if (prev) prev.src = dataUrl;
+      this.showToast('✓ Foto varian berhasil diupload!');
+    });
+  },
+
+  removeVariantRow(btn) {
+    const row = btn.closest('.prod-variant-row');
+    if (row) row.remove();
+    const container = document.getElementById('prod-variants-list');
+    if (container && container.children.length === 0) {
+      this.renderVariantsEditor([]);
+    }
+  },
+
+  collectVariantsFromModal() {
+    const rows = document.querySelectorAll('#prod-variants-list .prod-variant-row');
+    const list = [];
+    rows.forEach(r => {
+      const name = (r.querySelector('.var-name')?.value || '').trim();
+      if (!name) return;
+      const priceRaw = r.querySelector('.var-price')?.value;
+      const stockRaw = r.querySelector('.var-stock')?.value;
+      const image = (r.querySelector('.var-img-val')?.value || '').trim() || null;
+      list.push({
+        name,
+        price: priceRaw !== '' && priceRaw !== undefined ? Number(priceRaw) : null,
+        stock: stockRaw !== '' && stockRaw !== undefined ? Number(stockRaw) : null,
+        image
+      });
+    });
+    return list;
+  },
+
   openAddModal() {
     this.activeEditingId = null;
     document.getElementById('modal-product-title').textContent = 'Tambah Produk Baru';
@@ -1257,21 +1390,38 @@ const AdminApp = {
     document.getElementById('f-prod-orig-price').value = '';
     document.getElementById('f-prod-discount-percent').value = '';
     document.getElementById('f-prod-price').value = '';
+    document.getElementById('f-prod-image').value = '';
+    const fileInput = document.getElementById('f-prod-image-file');
+    if (fileInput) fileInput.value = '';
+    const status = document.getElementById('prod-img-status');
+    if (status) status.textContent = 'Format JPG/PNG/WebP, otomatis dikompres agar ringan di website';
+    const descEl = document.getElementById('f-prod-description');
+    if (descEl) descEl.value = '';
+    document.getElementById('f-prod-shop').value = '168 Part';
+    document.getElementById('f-prod-location').value = 'Kota Surabaya';
     document.getElementById('prod-img-preview').src = 'images/product-placeholder.svg';
+    this.renderVariantsEditor([]);
     this.updatePricePreview();
     document.getElementById('admin-modal-product').classList.add('active');
   },
 
-  openEditModal(prodId) {
-    const p = this.products.find(x => x.id === prodId);
+  async openEditModal(prodId) {
+    let p = this.products.find(x => x.id === prodId);
     if (!p) return;
+
+    try {
+      const res = await this.authFetch(`/products/${encodeURIComponent(prodId)}`);
+      const d = await res.json();
+      if (d && d.success && d.data) {
+        p = { ...p, ...d.data };
+      }
+    } catch (e) {}
 
     this.activeEditingId = prodId;
     document.getElementById('modal-product-title').textContent = 'Edit Informasi Produk';
     document.getElementById('f-prod-name').value = p.name || '';
     document.getElementById('f-prod-category').value = p.category || 'LCD & Layar';
     
-    // Inisialisasi Harga Asli, Persentase Diskon, dan Harga Potongan
     const origPrice = p.originalPrice || p.price || 0;
     const finalPrice = p.price || 0;
     const discountPercent = p.discountPercent || (origPrice > finalPrice ? Math.round(((origPrice - finalPrice) / origPrice) * 100) : 0);
@@ -1282,11 +1432,18 @@ const AdminApp = {
 
     document.getElementById('f-prod-stock').value = p.stock || 20;
     document.getElementById('f-prod-image').value = p.image || '';
-    document.getElementById('f-prod-shop').value = p.shopName || '168 Parts Surabaya';
+    const fileInput = document.getElementById('f-prod-image-file');
+    if (fileInput) fileInput.value = '';
+    const status = document.getElementById('prod-img-status');
+    if (status) status.textContent = p.image ? 'Foto saat ini tersimpan. Klik "Upload Foto dari Perangkat" untuk mengganti.' : 'Belum ada foto. Klik "Upload Foto dari Perangkat".';
+    const descEl = document.getElementById('f-prod-description');
+    if (descEl) descEl.value = p.description || '';
+    document.getElementById('f-prod-shop').value = p.shopName || '168 Part';
     document.getElementById('f-prod-location').value = p.location || 'Kota Surabaya';
     document.getElementById('f-prod-flash').checked = !!p.isFlashSale;
     document.getElementById('prod-img-preview').src = p.image || 'images/product-placeholder.svg';
 
+    this.renderVariantsEditor(Array.isArray(p.variants) ? p.variants : []);
     this.updatePricePreview();
     document.getElementById('admin-modal-product').classList.add('active');
   },
@@ -1303,7 +1460,6 @@ const AdminApp = {
     let price = Number(document.getElementById('f-prod-price').value);
     let discountPercent = Number(document.getElementById('f-prod-discount-percent').value) || 0;
 
-    // Jika harga potongan belum terisi tapi harga asli dan diskon terisi
     if (!price && originalPrice) {
       price = discountPercent > 0 ? Math.round(originalPrice * (1 - discountPercent / 100)) : originalPrice;
     }
@@ -1313,13 +1469,15 @@ const AdminApp = {
     }
 
     const stock = Number(document.getElementById('f-prod-stock').value) || 10;
-    const image = document.getElementById('f-prod-image').value.trim() || '';
-    const shopName = document.getElementById('f-prod-shop').value.trim() || '168 Parts Surabaya';
+    const image = document.getElementById('f-prod-image').value.trim() || 'images/product-placeholder.svg';
+    const description = document.getElementById('f-prod-description')?.value || '';
+    const variants = this.collectVariantsFromModal();
+    const shopName = document.getElementById('f-prod-shop').value.trim() || '168 Part';
     const location = document.getElementById('f-prod-location').value.trim() || 'Kota Surabaya';
     const isFlashSale = document.getElementById('f-prod-flash').checked;
 
     const payload = {
-      name, category, price, originalPrice, discountPercent, stock, image, shopName, location, isFlashSale
+      name, category, price, originalPrice, discountPercent, stock, image, description, variants, shopName, location, isFlashSale
     };
 
     try {

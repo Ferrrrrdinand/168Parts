@@ -63,6 +63,18 @@ class ProductModel {
       ? Number(data.discountPercent)
       : (originalPrice > 0 ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0);
 
+    const normalizeVariants = (raw) => {
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .map(v => ({
+          name: String(v?.name || '').trim(),
+          price: v?.price !== undefined && v?.price !== null && v?.price !== '' ? Number(v.price) : null,
+          stock: v?.stock !== undefined && v?.stock !== null && v?.stock !== '' ? Number(v.stock) : null,
+          image: v?.image ? String(v.image).trim() : null
+        }))
+        .filter(v => v.name);
+    };
+
     const productPayload = {
       id,
       name: cleanName,
@@ -74,8 +86,8 @@ class ProductModel {
       rating: Number(data.rating || 5.0),
       soldCount: Number(data.soldCount || 0),
       stock: Number(data.stock || 20),
-      location: data.location || 'Jakarta Barat',
-      shopName: data.shopName || 'Pasarin Partner',
+      location: data.location || 'Kota Surabaya',
+      shopName: data.shopName || '168 Part',
       shopType: data.shopType || 'Star+',
       icon: data.icon || 'bag',
       image: data.image || 'images/product-placeholder.svg',
@@ -83,7 +95,8 @@ class ProductModel {
       isFlashSale: Boolean(data.isFlashSale),
       flashSaleSold: Number(data.flashSaleSold || 0),
       description: data.description || '',
-      specs: Array.isArray(data.specs) ? data.specs : (typeof data.specs === 'string' ? data.specs.split('\n').filter(Boolean) : [])
+      specs: Array.isArray(data.specs) ? data.specs : (typeof data.specs === 'string' ? data.specs.split('\n').filter(Boolean) : []),
+      variants: normalizeVariants(data.variants)
     };
 
     if (dbManager.isConnected && dbManager.supabaseClient && !dbManager.pgPool) {
@@ -107,7 +120,8 @@ class ProductModel {
         is_flash_sale: productPayload.isFlashSale,
         flash_sale_sold: productPayload.flashSaleSold,
         description: productPayload.description,
-        specs: productPayload.specs
+        specs: productPayload.specs,
+        variants: productPayload.variants
       };
       await dbManager.supabaseClient.from('products').insert([rowPayload]);
     } else if (dbManager.isConnected) {
@@ -115,8 +129,8 @@ class ProductModel {
         INSERT INTO products (
           id, name, slug, category, price, original_price, discount_percent,
           rating, sold_count, stock, location, shop_name, shop_type,
-          icon, image, bg_pattern, is_flash_sale, flash_sale_sold, description, specs
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          icon, image, bg_pattern, is_flash_sale, flash_sale_sold, description, specs, variants
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
       await dbManager.query(sql, [
         productPayload.id,
@@ -138,7 +152,8 @@ class ProductModel {
         Boolean(productPayload.isFlashSale),
         productPayload.flashSaleSold,
         productPayload.description,
-        JSON.stringify(productPayload.specs)
+        JSON.stringify(productPayload.specs),
+        JSON.stringify(productPayload.variants)
       ]);
     }
 
@@ -233,6 +248,18 @@ class ProductModel {
     let existing = await this.findById(id);
     if (!existing) return null;
 
+    const normalizeVariants = (raw) => {
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .map(v => ({
+          name: String(v?.name || '').trim(),
+          price: v?.price !== undefined && v?.price !== null && v?.price !== '' ? Number(v.price) : null,
+          stock: v?.stock !== undefined && v?.stock !== null && v?.stock !== '' ? Number(v.stock) : null,
+          image: v?.image ? String(v.image).trim() : null
+        }))
+        .filter(v => v.name);
+    };
+
     const merged = {
       ...existing,
       ...updateData,
@@ -240,7 +267,8 @@ class ProductModel {
       originalPrice: updateData.originalPrice !== undefined ? Number(updateData.originalPrice) : existing.originalPrice,
       stock: updateData.stock !== undefined ? Number(updateData.stock) : existing.stock,
       discountPercent: updateData.discountPercent !== undefined ? Number(updateData.discountPercent) : existing.discountPercent,
-      isFlashSale: updateData.isFlashSale !== undefined ? Boolean(updateData.isFlashSale) : existing.isFlashSale
+      isFlashSale: updateData.isFlashSale !== undefined ? Boolean(updateData.isFlashSale) : existing.isFlashSale,
+      variants: updateData.variants !== undefined ? normalizeVariants(updateData.variants) : (existing.variants || [])
     };
 
     if (dbManager.isConnected && dbManager.supabaseClient && !dbManager.pgPool) {
@@ -259,6 +287,7 @@ class ProductModel {
           is_flash_sale: merged.isFlashSale,
           description: merged.description,
           specs: merged.specs,
+          variants: merged.variants,
           updated_at: new Date().toISOString()
         };
         await dbManager.supabaseClient.from('products').update(updatePayload).eq('id', id);
@@ -270,7 +299,7 @@ class ProductModel {
         UPDATE products SET
           name = ?, category = ?, price = ?, original_price = ?, discount_percent = ?,
           stock = ?, location = ?, shop_name = ?, shop_type = ?, image = ?,
-          is_flash_sale = ?, description = ?, specs = ?
+          is_flash_sale = ?, description = ?, specs = ?, variants = ?
         WHERE id = ?
       `;
       await dbManager.query(sql, [
@@ -287,6 +316,7 @@ class ProductModel {
         Boolean(merged.isFlashSale),
         merged.description,
         JSON.stringify(merged.specs || []),
+        JSON.stringify(merged.variants || []),
         id
       ]);
     }
