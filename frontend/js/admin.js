@@ -1275,7 +1275,7 @@ const AdminApp = {
   handleProductImageUpload(fileInput) {
     const file = fileInput?.files?.[0];
     if (!file) return;
-    this.compressImageFile(file, 850, 0.84, (dataUrl) => {
+    this.compressImageFile(file, 700, 0.78, (dataUrl) => {
       const hidden = document.getElementById('f-prod-image');
       const prev = document.getElementById('prod-img-preview');
       const status = document.getElementById('prod-img-status');
@@ -1345,7 +1345,7 @@ const AdminApp = {
     const file = fileInput?.files?.[0];
     if (!file) return;
     const row = fileInput.closest('.prod-variant-row');
-    this.compressImageFile(file, 600, 0.82, (dataUrl) => {
+    this.compressImageFile(file, 450, 0.75, (dataUrl) => {
       if (!row) return;
       const val = row.querySelector('.var-img-val');
       const prev = row.querySelector('.var-img-prev');
