@@ -384,7 +384,7 @@ const AdminApp = {
 
   async fetchProducts() {
     try {
-      const res = await this.authFetch('/products');
+      const res = await this.authFetch('/products?includeInactive=true');
       const data = await res.json();
       if (data && Array.isArray(data.data)) {
         this.products = data.data;
@@ -548,14 +548,15 @@ const AdminApp = {
         ? `<span class="badge-status badge-success">${p.stock} Tersedia</span>` 
         : `<span class="badge-status badge-warning">${p.stock} Menipis</span>`;
 
+      const isActive = p.isActive !== false;
       return `
-        <tr>
+        <tr style="${isActive ? '' : 'opacity:0.58; background:#f8fafc;'}">
           <td>
             <div class="prod-cell">
               <img src="${p.image || 'images/product-placeholder.svg'}" alt="${p.name}" class="prod-thumb" onerror="this.src='images/product-placeholder.svg'">
               <div class="prod-meta">
                 <span class="prod-name" title="${p.name}">${p.name}</span>
-                <span class="prod-id">${p.id}</span>
+                <span class="prod-id">${p.id}${isActive ? '' : ' • <b style="color:#dc2626;">NONAKTIF</b>'}</span>
               </div>
             </div>
           </td>
@@ -567,6 +568,12 @@ const AdminApp = {
           <td>
             <label class="toggle-switch">
               <input type="checkbox" ${p.isFlashSale ? 'checked' : ''} onchange="AdminApp.toggleFlashSale('${p.id}', this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </td>
+          <td>
+            <label class="toggle-switch" title="${isActive ? 'Produk aktif tampil di toko' : 'Produk nonaktif (disembunyikan)'}">
+              <input type="checkbox" ${isActive ? 'checked' : ''} onchange="AdminApp.toggleProductActive('${p.id}', this.checked)">
               <span class="toggle-slider"></span>
             </label>
           </td>
@@ -899,6 +906,34 @@ const AdminApp = {
         this.renderFlashSaleTable();
       }
     } catch (e) {
+      console.error(e);
+    }
+  },
+
+  async toggleProductActive(prodId, isActive) {
+    const p = this.products.find(x => x.id === prodId);
+    if (!p) return;
+    p.isActive = isActive;
+
+    try {
+      const res = await this.authFetch(`/products/${encodeURIComponent(prodId)}`, {
+        method: 'PUT',
+        body: JSON.stringify({ isActive })
+      });
+      const data = await res.json();
+      if (data && data.success) {
+        this.showToast(isActive
+          ? `✅ Produk "${p.name.slice(0, 22)}..." diaktifkan & tampil di toko.`
+          : `🙈 Produk "${p.name.slice(0, 22)}..." dinonaktifkan & disembunyikan dari toko.`);
+        this.renderProductsTable();
+      } else {
+        p.isActive = !isActive;
+        this.renderProductsTable();
+        alert(data?.message || 'Gagal mengubah status produk.');
+      }
+    } catch (e) {
+      p.isActive = !isActive;
+      this.renderProductsTable();
       console.error(e);
     }
   },
@@ -1399,6 +1434,8 @@ const AdminApp = {
     if (descEl) descEl.value = '';
     document.getElementById('f-prod-shop').value = '168 Part';
     document.getElementById('f-prod-location').value = 'Kota Surabaya';
+    const actEl = document.getElementById('f-prod-active');
+    if (actEl) actEl.checked = true;
     document.getElementById('prod-img-preview').src = 'images/product-placeholder.svg';
     this.renderVariantsEditor([]);
     this.updatePricePreview();
@@ -1410,7 +1447,7 @@ const AdminApp = {
     if (!p) return;
 
     try {
-      const res = await this.authFetch(`/products/${encodeURIComponent(prodId)}`);
+      const res = await this.authFetch(`/products/${encodeURIComponent(prodId)}?includeInactive=true`);
       const d = await res.json();
       if (d && d.success && d.data) {
         p = { ...p, ...d.data };
@@ -1441,6 +1478,8 @@ const AdminApp = {
     document.getElementById('f-prod-shop').value = p.shopName || '168 Part';
     document.getElementById('f-prod-location').value = p.location || 'Kota Surabaya';
     document.getElementById('f-prod-flash').checked = !!p.isFlashSale;
+    const actEl = document.getElementById('f-prod-active');
+    if (actEl) actEl.checked = p.isActive !== false;
     document.getElementById('prod-img-preview').src = p.image || 'images/product-placeholder.svg';
 
     this.renderVariantsEditor(Array.isArray(p.variants) ? p.variants : []);
@@ -1475,9 +1514,10 @@ const AdminApp = {
     const shopName = document.getElementById('f-prod-shop').value.trim() || '168 Part';
     const location = document.getElementById('f-prod-location').value.trim() || 'Kota Surabaya';
     const isFlashSale = document.getElementById('f-prod-flash').checked;
+    const isActive = document.getElementById('f-prod-active') ? document.getElementById('f-prod-active').checked : true;
 
     const payload = {
-      name, category, price, originalPrice, discountPercent, stock, image, description, variants, shopName, location, isFlashSale
+      name, category, price, originalPrice, discountPercent, stock, image, description, variants, shopName, location, isFlashSale, isActive
     };
 
     try {

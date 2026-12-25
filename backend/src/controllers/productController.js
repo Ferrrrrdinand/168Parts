@@ -25,10 +25,10 @@ exports.getProductById = async (req, res) => {
     const { id } = req.params;
     const product = await productModel.findById(id);
 
-    if (!product) {
+    if (!product || (product.isActive === false && req.query.includeInactive !== 'true')) {
       return res.status(404).json({
         success: false,
-        message: 'Produk tidak ditemukan.'
+        message: 'Produk tidak ditemukan atau sedang dinonaktifkan.'
       });
     }
 

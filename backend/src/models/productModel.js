@@ -41,6 +41,7 @@ class ProductModel {
       image: row.image || null,
       bgPattern: row.bg_pattern || '#f8fafc',
       isFlashSale: Boolean(row.is_flash_sale),
+      isActive: row.is_active === undefined || row.is_active === null ? true : Boolean(Number(row.is_active) === 1 || row.is_active === true),
       flashSaleSold: Number(row.flash_sale_sold || 0),
       description: row.description || '',
       specs: specs,
@@ -93,6 +94,7 @@ class ProductModel {
       image: data.image || 'images/product-placeholder.svg',
       bgPattern: data.bgPattern || '#f8fafc',
       isFlashSale: Boolean(data.isFlashSale),
+      isActive: data.isActive !== undefined ? Boolean(data.isActive) : true,
       flashSaleSold: Number(data.flashSaleSold || 0),
       description: data.description || '',
       specs: Array.isArray(data.specs) ? data.specs : (typeof data.specs === 'string' ? data.specs.split('\n').filter(Boolean) : []),
@@ -118,6 +120,7 @@ class ProductModel {
         image: productPayload.image,
         bg_pattern: productPayload.bgPattern,
         is_flash_sale: productPayload.isFlashSale,
+        is_active: productPayload.isActive,
         flash_sale_sold: productPayload.flashSaleSold,
         description: productPayload.description,
         specs: productPayload.specs,
@@ -129,8 +132,8 @@ class ProductModel {
         INSERT INTO products (
           id, name, slug, category, price, original_price, discount_percent,
           rating, sold_count, stock, location, shop_name, shop_type,
-          icon, image, bg_pattern, is_flash_sale, flash_sale_sold, description, specs, variants
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          icon, image, bg_pattern, is_flash_sale, is_active, flash_sale_sold, description, specs, variants
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
       await dbManager.query(sql, [
         productPayload.id,
@@ -150,6 +153,7 @@ class ProductModel {
         productPayload.image,
         productPayload.bgPattern,
         Boolean(productPayload.isFlashSale),
+        Boolean(productPayload.isActive),
         productPayload.flashSaleSold,
         productPayload.description,
         JSON.stringify(productPayload.specs),
@@ -164,9 +168,13 @@ class ProductModel {
   async findAll(filter = {}) {
     const cols = filter.full === 'true'
       ? '*'
-      : 'id, name, slug, category, price, original_price, discount_percent, rating, sold_count, stock, location, shop_name, shop_type, icon, image, bg_pattern, is_flash_sale, flash_sale_sold, variants, created_at, updated_at';
+      : 'id, name, slug, category, price, original_price, discount_percent, rating, sold_count, stock, location, shop_name, shop_type, icon, image, bg_pattern, is_flash_sale, is_active, flash_sale_sold, variants, created_at, updated_at';
     let sql = `SELECT ${cols} FROM products WHERE 1=1`;
     const params = [];
+
+    if (filter.includeInactive !== 'true') {
+      sql += ' AND (is_active IS NULL OR is_active = true)';
+    }
 
     if (filter.includeNoImage !== 'true') {
       sql += " AND image IS NOT NULL AND image != ''";
@@ -268,6 +276,7 @@ class ProductModel {
       stock: updateData.stock !== undefined ? Number(updateData.stock) : existing.stock,
       discountPercent: updateData.discountPercent !== undefined ? Number(updateData.discountPercent) : existing.discountPercent,
       isFlashSale: updateData.isFlashSale !== undefined ? Boolean(updateData.isFlashSale) : existing.isFlashSale,
+      isActive: updateData.isActive !== undefined ? Boolean(updateData.isActive) : (existing.isActive !== false),
       variants: updateData.variants !== undefined ? normalizeVariants(updateData.variants) : (existing.variants || [])
     };
 
@@ -285,6 +294,7 @@ class ProductModel {
           shop_type: merged.shopType,
           image: merged.image,
           is_flash_sale: merged.isFlashSale,
+          is_active: merged.isActive,
           description: merged.description,
           specs: merged.specs,
           variants: merged.variants,
@@ -299,7 +309,7 @@ class ProductModel {
         UPDATE products SET
           name = ?, category = ?, price = ?, original_price = ?, discount_percent = ?,
           stock = ?, location = ?, shop_name = ?, shop_type = ?, image = ?,
-          is_flash_sale = ?, description = ?, specs = ?, variants = ?, updated_at = ?
+          is_flash_sale = ?, is_active = ?, description = ?, specs = ?, variants = ?, updated_at = ?
         WHERE id = ?
       `;
       await dbManager.query(sql, [
@@ -314,6 +324,7 @@ class ProductModel {
         merged.shopType,
         merged.image,
         Boolean(merged.isFlashSale),
+        Boolean(merged.isActive),
         merged.description,
         JSON.stringify(merged.specs || []),
         JSON.stringify(merged.variants || []),
@@ -384,11 +395,11 @@ class ProductModel {
       const timing = this.getFlashSaleTiming();
 
       // 1. Ambil produk yang ditandai Flash Sale (Prioritas yang memiliki foto Shopee asli)
-      let rows = await dbManager.query("SELECT * FROM products WHERE is_flash_sale = true ORDER BY (CASE WHEN image IS NOT NULL AND image != '' THEN 0 ELSE 1 END) ASC, sold_count DESC LIMIT 18");
+      let rows = await dbManager.query("SELECT * FROM products WHERE is_flash_sale = true AND (is_active IS NULL OR is_active = true) ORDER BY (CASE WHEN image IS NOT NULL AND image != '' THEN 0 ELSE 1 END) ASC, sold_count DESC LIMIT 18");
 
       // Jika belum ada / kurang dari 4 produk yang di-flag, ambil produk terlaris
       if (!rows || rows.length < 4) {
-        rows = await dbManager.query('SELECT * FROM products ORDER BY sold_count DESC LIMIT 12');
+        rows = await dbManager.query('SELECT * FROM products WHERE (is_active IS NULL OR is_active = true) ORDER BY sold_count DESC LIMIT 12');
       }
 
       return (rows || []).map((r, idx) => {

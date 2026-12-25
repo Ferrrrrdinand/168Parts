@@ -2130,9 +2130,25 @@ const PasarinApp = {
     }];
   },
 
-  openProductDetail(productId) {
-    const product = this.products.find(p => p.id === productId);
-    if (!product) return;
+  async openProductDetail(productId) {
+    let product = this.products.find(p => p.id === productId);
+    if (!product && window.PasarinAPI) {
+      try {
+        const res = await PasarinAPI.getProductById(productId);
+        if (res && res.success && res.data) product = res.data;
+      } catch (e) {}
+    }
+    if (!product) {
+      if (this.showToast) this.showToast('Produk tidak ditemukan atau sedang nonaktif.', 'error');
+      return;
+    }
+
+    try {
+      const targetHash = `#/product/${encodeURIComponent(product.id)}`;
+      if (window.location.hash !== targetHash) {
+        history.replaceState(null, '', targetHash);
+      }
+    } catch (e) {}
 
     this._activeDetailProduct = product;
     this._activeDetailQty = 1;
@@ -2238,10 +2254,12 @@ const PasarinApp = {
             <div class="shopee-share-fav-row">
               <div class="shopee-share-group">
                 <span style="font-size:12px; color:#666;">Share:</span>
-                <span class="shopee-social-icon" title="Bagikan ke Facebook" style="background:#1877f2; color:#fff;" onclick="PasarinApp.shareProduct('facebook')">f</span>
-                <span class="shopee-social-icon" title="Bagikan ke Messenger" style="background:#0084ff; color:#fff;" onclick="PasarinApp.shareProduct('messenger')">⚡</span>
-                <span class="shopee-social-icon" title="Bagikan ke Pinterest" style="background:#e60023; color:#fff;" onclick="PasarinApp.shareProduct('pinterest')">P</span>
-                <span class="shopee-social-icon" title="Bagikan ke Twitter / X" style="background:#000000; color:#fff;" onclick="PasarinApp.shareProduct('twitter')">𝕏</span>
+                <span class="shopee-social-icon" title="Bagikan ke WhatsApp" style="background:#25d366; color:#fff; cursor:pointer;" onclick="PasarinApp.shareProduct('whatsapp')">💬</span>
+                <span class="shopee-social-icon" title="Bagikan ke Facebook" style="background:#1877f2; color:#fff; cursor:pointer;" onclick="PasarinApp.shareProduct('facebook')">f</span>
+                <span class="shopee-social-icon" title="Bagikan ke Twitter / X" style="background:#000000; color:#fff; cursor:pointer;" onclick="PasarinApp.shareProduct('twitter')">𝕏</span>
+                <button type="button" onclick="PasarinApp.shareProduct('copy')" title="Salin Link Produk" style="background:#fff5f1; color:#ee4d2d; border:1px solid #fecdd3; border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; margin-left:4px;">
+                  🔗 Salin Link
+                </button>
               </div>
               <button type="button" class="shopee-btn-favorite" onclick="PasarinApp.toggleDetailFavorite(this)">
                 <span class="fav-icon">🤍</span>
@@ -2444,15 +2462,58 @@ const PasarinApp = {
     }
   },
 
+  getProductShareUrl(product) {
+    const p = product || this._activeDetailProduct;
+    if (!p || !p.id) return window.location.href;
+    return `${window.location.origin}/#/product/${encodeURIComponent(p.id)}`;
+  },
+
   shareProduct(platform) {
-    const url = window.location.href;
+    const url = this.getProductShareUrl();
     const title = this._activeDetailProduct?.name || 'Produk 168 Parts';
-    if (navigator.share && platform === 'native') {
-      navigator.share({ title, url }).catch(() => {});
-    } else {
-      if (window.PasarinApp?.showToast) {
-        window.PasarinApp.showToast(`🔗 Link produk ${title} siap dibagikan!`);
+    const text = `${title} - 168 Part Official Store\n${url}`;
+
+    if (platform === 'whatsapp') {
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      return;
+    }
+    if (platform === 'facebook') {
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank', 'noopener');
+      return;
+    }
+    if (platform === 'twitter') {
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`, '_blank', 'noopener');
+      return;
+    }
+    if (platform === 'native' && navigator.share) {
+      navigator.share({ title, text: title, url }).catch(() => {});
+      return;
+    }
+
+    const copyDone = () => {
+      if (this.showToast) {
+        this.showToast('🔗 Link produk berhasil disalin! Siap dibagikan.', 'success');
       }
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(copyDone).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        copyDone();
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      copyDone();
     }
   },
 
